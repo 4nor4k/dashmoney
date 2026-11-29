@@ -25,12 +25,12 @@ export default function ColorPicker({ value, onChange }) {
       <div className="flex justify-center mb-3">
         <ColorWheel value={value} onChange={onChange} />
       </div>
-      <p className="text-xs font-mono text-text-secondary text-center mb-3">{value}</p>
+      <p className="text-[13px] font-mono text-text-secondary text-center mb-3">{value}</p>
 
       <button
         onClick={handleSalvarCor}
-        className="w-full flex items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium mb-4"
-        style={{ background: salvo ? '#1e2e24' : 'var(--accent-bg)', color: salvo ? '#7fd88f' : 'var(--accent-color)' }}
+        className="w-full flex items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-cond font-semibold uppercase tracking-wider mb-4"
+        style={{ background: salvo ? 'var(--color-hud-green-dim)' : 'var(--accent-bg)', color: salvo ? 'var(--color-hud-green)' : 'var(--accent-color)' }}
       >
         {salvo ? <IconCheck size={14} /> : null}
         {salvo ? 'Cor salva na paleta' : 'Salvar cor na paleta'}
@@ -39,8 +39,8 @@ export default function ColorPicker({ value, onChange }) {
       {paleta.length > 0 && (
         <div className="mb-1">
           <div className="flex items-center justify-between mb-1.5">
-            <p className="text-[11px] text-text-muted">Sua paleta</p>
-            <button onClick={() => setRemovendo((v) => !v)} className="text-[10px] text-text-muted">
+            <p className="text-[12.5px] text-text-muted">Sua paleta</p>
+            <button onClick={() => setRemovendo((v) => !v)} className="text-[11.5px] text-text-muted">
               {removendo ? 'concluir' : 'excluir cores'}
             </button>
           </div>
@@ -49,10 +49,10 @@ export default function ColorPicker({ value, onChange }) {
               <button
                 key={cor}
                 onClick={() => (removendo ? handleRemoverDaPaleta(cor) : onChange(cor))}
-                className="w-7 h-7 rounded-full flex items-center justify-center"
-                style={{ background: removendo ? '#1e1414' : cor, border: cor === value && !removendo ? '2px solid #e5e5e3' : '2px solid transparent' }}
+                className="w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ background: removendo ? 'var(--color-hud-red-dim)' : cor, border: cor === value && !removendo ? '2px solid var(--color-text-primary)' : '2px solid transparent' }}
               >
-                {removendo && <IconTrash size={12} color="#e2716f" />}
+                {removendo && <IconTrash size={12} color="var(--color-hud-red)" />}
               </button>
             ))}
           </div>

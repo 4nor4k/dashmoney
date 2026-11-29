@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { IconWifi } from '@tabler/icons-react'
 
 export default function AccountStack({ contas, mask }) {
   const [rot, setRot] = useState(0)
@@ -8,7 +7,7 @@ export default function AccountStack({ contas, mask }) {
 
   if (contas.length === 0) {
     return (
-      <div className="bg-bg-card rounded-2xl p-4 mb-6 text-center">
+      <div className="hud-card rounded-2xl p-4 mb-6 text-center">
         <p className="text-sm text-text-muted">Nenhuma conta ainda -- crie uma pelo botão "+".</p>
       </div>
     )
@@ -36,53 +35,78 @@ export default function AccountStack({ contas, mask }) {
 
   return (
     <div>
-      {/* Mobile/tablet: um card por vez, toca pra girar -- economiza espaço vertical */}
+      {/* Mobile/tablet: um card por vez, toca pra girar -- como trocar de arma no HUD */}
       <div className="lg:hidden">
-        {contas.length > 1 && (
-          <p className="text-[11px] text-text-muted mb-2.5">Toque no card pra ver a próxima conta</p>
-        )}
-        <div className="mb-4" style={{ height: 104 }} onClick={handleClick}>
-          <div
-            className="rounded-2xl p-4 cursor-pointer h-full"
-            style={{ background: 'var(--accent-color)', ...style }}
-          >
-            <div className="flex justify-between items-start">
-              <span className="text-[11px] font-medium" style={{ color: '#1a0d05', opacity: 0.75 }}>{atual.nome}</span>
-              <IconWifi size={16} style={{ color: '#1a0d05', opacity: 0.75, transform: 'rotate(90deg)' }} />
-            </div>
-            <p className="text-xl font-medium mt-5" style={{ color: '#1a0d05' }}>{mask(atual.valorExibido)}</p>
-            {atual.legenda && <p className="text-[10px] mt-0.5" style={{ color: '#1a0d05', opacity: 0.65 }}>{atual.legenda}</p>}
-          </div>
+        <div className="mb-4" style={{ height: 112 }} onClick={handleClick}>
+          <CartaoConta conta={atual} mask={mask} destaque style={style} />
         </div>
+        {contas.length > 1 && (
+          <div className="flex items-center justify-between -mt-2 mb-4 px-0.5">
+            <p className="text-[11.5px] text-text-muted">Toque no card pra trocar de conta</p>
+            <span className="num text-[13px] text-hud-pink">
+              {(rot % contas.length) + 1}/{contas.length}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Desktop: espaço sobra, mostra todas as contas lado a lado de uma vez */}
       <div className="hidden lg:grid lg:grid-cols-3 lg:gap-3 lg:mb-6">
         {contas.map((c, i) => (
-          <div
-            key={c.id}
-            className="rounded-2xl p-4"
-            style={i === 0 ? { background: 'var(--accent-color)' } : { background: 'var(--bg-card)' }}
-          >
-            <div className="flex justify-between items-start">
-              <span
-                className="text-[11px] font-medium"
-                style={i === 0 ? { color: '#1a0d05', opacity: 0.75 } : { color: 'var(--text-secondary)' }}
-              >
-                {c.nome}
-              </span>
-              <IconWifi size={16} style={i === 0 ? { color: '#1a0d05', opacity: 0.75, transform: 'rotate(90deg)' } : { color: 'var(--text-secondary)', transform: 'rotate(90deg)' }} />
-            </div>
-            <p className="text-xl font-medium mt-5" style={i === 0 ? { color: '#1a0d05' } : { color: 'var(--text-primary)' }}>
-              {mask(c.valorExibido)}
-            </p>
-            {c.legenda && (
-              <p className="text-[10px] mt-0.5" style={i === 0 ? { color: '#1a0d05', opacity: 0.65 } : { color: 'var(--text-muted)' }}>
-                {c.legenda}
-              </p>
-            )}
+          <div key={c.id} style={{ height: 112 }}>
+            <CartaoConta conta={c} mask={mask} destaque={i === 0} />
           </div>
         ))}
+      </div>
+    </div>
+  )
+}
+
+function CartaoConta({ conta, mask, destaque, style }) {
+  return (
+    <div
+      className={`rounded-2xl p-3.5 cursor-pointer h-full flex items-center gap-3.5 relative overflow-hidden ${destaque ? '' : 'hud-card'}`}
+      style={{
+        ...(destaque ? { background: 'var(--sunset)', boxShadow: '0 10px 30px -12px rgba(255,79,163,0.55)' } : {}),
+        ...style,
+      }}
+    >
+      {/* Ícone num "slot" com contorno grosso, como o da arma no HUD */}
+      <div
+        className="w-[68px] h-[68px] rounded-2xl flex items-center justify-center flex-shrink-0"
+        style={
+          destaque
+            ? { background: '#ffd447', boxShadow: '0 0 0 3px #fff, 0 0 0 5px #07050c, 3px 5px 0 4px rgba(0,0,0,0.45)' }
+            : { background: 'var(--color-bg-raised)', boxShadow: '0 0 0 2px var(--color-line)' }
+        }
+      >
+        <i
+          className={`ti ${conta.icone || 'ti-wallet'}`}
+          style={{
+            fontSize: 34,
+            color: destaque ? '#ff4fa3' : 'var(--color-text-secondary)',
+            filter: destaque ? 'drop-shadow(1.5px 2px 0 #07050c)' : 'none',
+          }}
+        />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p
+          className="font-cond font-bold uppercase tracking-[0.1em] text-[13px] truncate"
+          style={{ color: destaque ? 'rgba(22,8,26,0.8)' : 'var(--color-text-secondary)' }}
+        >
+          {conta.nome}
+        </p>
+        <p className={`hud-num text-[30px] mt-1 truncate ${destaque ? 'text-white' : 'text-text-primary'}`}>
+          {mask(conta.valorExibido)}
+        </p>
+        {conta.legenda && (
+          <p
+            className="font-cond uppercase tracking-wider text-[11px] mt-1"
+            style={{ color: destaque ? 'rgba(22,8,26,0.7)' : 'var(--color-text-muted)' }}
+          >
+            {conta.legenda}
+          </p>
+        )}
       </div>
     </div>
   )

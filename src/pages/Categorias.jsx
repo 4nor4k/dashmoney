@@ -44,11 +44,11 @@ export default function Categorias() {
     <div className="max-w-md lg:max-w-2xl mx-auto px-4 pt-4 pb-56 lg:px-9 lg:pt-7 lg:pb-10">
       <div className="flex items-center justify-between mb-4">
         <button onClick={() => navigate(-1)} className="text-text-secondary">
-          <IconChevronLeft size={20} />
+          <IconChevronLeft size={24} />
         </button>
-        <span className="text-sm font-medium">Categorias</span>
+        <span className="hud-title">Categorias</span>
         <button onClick={() => setCriando((v) => !v)} className="text-text-secondary">
-          <IconPlus size={18} />
+          <IconPlus size={24} />
         </button>
       </div>
 
@@ -57,8 +57,8 @@ export default function Categorias() {
           <button
             key={t}
             onClick={() => setTipo(t)}
-            className="flex-1 text-center text-xs py-2 rounded-full capitalize"
-            style={t === tipo ? { background: '#333331', color: '#f0f0ee', fontWeight: 500 } : { color: '#8a8a87' }}
+            className="flex-1 text-center text-[14px] py-2 rounded-full font-cond font-semibold uppercase tracking-wider"
+            style={t === tipo ? { background: 'var(--seg-active)', color: 'var(--color-text-primary)', fontWeight: 700, boxShadow: 'inset 0 0 0 1px var(--color-line)' } : { color: 'var(--color-text-secondary)' }}
           >
             {t}
           </button>
@@ -66,32 +66,31 @@ export default function Categorias() {
       </div>
 
       {criando && (
-        <div className="bg-bg-card rounded-xl p-3.5 mb-4">
+        <div className="hud-card rounded-xl p-3.5 mb-4">
           <input
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             placeholder="Nome da categoria"
-            className="w-full bg-bg-raised rounded-lg px-3 py-2.5 text-sm outline-none mb-3 placeholder:text-text-muted"
+            className="w-full bg-bg-raised border border-line focus:border-accent rounded-lg px-3 py-2.5 text-[15px] outline-none mb-3 placeholder:text-text-muted"
           />
-          <p className="text-[11px] text-text-muted mb-1.5">Ícone</p>
+          <p className="hud-label text-[11.5px] mb-2">Ícone</p>
           <div className="grid grid-cols-6 gap-2 mb-3">
             {ICONES.map((ic) => (
               <button
                 key={ic}
                 onClick={() => setIcone(ic)}
                 className="aspect-square rounded-lg flex items-center justify-center"
-                style={{ background: ic === icone ? '#232323' : '#1a1a1a' }}
+                style={{ background: ic === icone ? 'var(--accent-bg)' : 'var(--color-bg-raised)', boxShadow: ic === icone ? 'inset 0 0 0 1.5px var(--accent-color)' : 'none' }}
               >
-                <i className={`ti ${ic}`} style={{ fontSize: 16, color: ic === icone ? '#e5e5e3' : '#8a8a87' }} />
+                <i className={`ti ${ic}`} style={{ fontSize: 20, color: ic === icone ? 'var(--accent-color)' : 'var(--color-text-secondary)' }} />
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-text-muted mb-1.5">Cor</p>
+          <p className="hud-label text-[11.5px] mb-2">Cor</p>
           <ColorPicker value={cor} onChange={setCor} />
           <button
             onClick={handleSalvar}
-            className="w-full rounded-lg py-2.5 text-sm font-medium mt-4"
-            style={{ background: '#e5e5e3', color: '#0a0a0a' }}
+            className="btn-hud w-full rounded-xl py-3.5 text-[15px] mt-5"
           >
             Salvar categoria
           </button>
@@ -100,21 +99,21 @@ export default function Categorias() {
 
       <div className="flex flex-col gap-2">
         {filtradas.map((c) => (
-          <div key={c.id} className="bg-bg-card rounded-xl overflow-hidden">
+          <div key={c.id} className="hud-card rounded-xl overflow-hidden">
             <div className="p-3 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#1a1a1a' }}>
-                  <i className={`ti ${c.icone}`} style={{ fontSize: 15, color: c.cor }} />
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: 'var(--color-bg-raised)', boxShadow: 'inset 0 0 0 1px var(--color-line)' }}>
+                  <i className={`ti ${c.icone}`} style={{ fontSize: 21, color: c.cor }} />
                 </div>
                 <div>
-                  <span className="text-sm block">{c.nome}</span>
+                  <span className="text-[15px] font-medium block">{c.nome}</span>
                   {limitesAtivos && Number(c.limite_mensal) > 0 && (
-                    <span className="text-[11px] text-text-muted">Limite: {formatBRL(Number(c.limite_mensal))}/mês</span>
+                    <span className="text-[12.5px] text-text-muted">Limite: {formatBRL(Number(c.limite_mensal))}/mês</span>
                   )}
                 </div>
               </div>
               <button onClick={() => setEditandoId(editandoId === c.id ? null : c.id)} className="text-text-muted">
-                <IconEdit size={15} />
+                <IconEdit size={19} />
               </button>
             </div>
 
@@ -123,7 +122,7 @@ export default function Categorias() {
                 <CampoTexto
                   valor={c.nome}
                   onSalvar={(nome) => updateCategoria(c.id, { nome })}
-                  className="w-full bg-bg-raised rounded-lg px-3 py-2.5 text-sm outline-none mb-3"
+                  className="w-full bg-bg-raised border border-line focus:border-accent rounded-lg px-3 py-2.5 text-[15px] outline-none mb-3"
                 />
                 {limitesAtivos && c.tipo === 'despesa' && (
                   <LimiteMensal
@@ -131,25 +130,25 @@ export default function Categorias() {
                     onSalvar={(limite_mensal) => updateCategoria(c.id, { limite_mensal })}
                   />
                 )}
-                <p className="text-[11px] text-text-muted mb-1.5">Ícone</p>
+                <p className="hud-label text-[11.5px] mb-2">Ícone</p>
                 <div className="grid grid-cols-6 gap-2 mb-3">
                   {ICONES.map((ic) => (
                     <button
                       key={ic}
                       onClick={() => updateCategoria(c.id, { icone: ic })}
                       className="aspect-square rounded-lg flex items-center justify-center"
-                      style={{ background: ic === c.icone ? '#232323' : '#1a1a1a' }}
+                      style={{ background: ic === c.icone ? 'var(--accent-bg)' : 'var(--color-bg-raised)', boxShadow: ic === c.icone ? 'inset 0 0 0 1.5px var(--accent-color)' : 'none' }}
                     >
-                      <i className={`ti ${ic}`} style={{ fontSize: 15, color: ic === c.icone ? '#e5e5e3' : '#8a8a87' }} />
+                      <i className={`ti ${ic}`} style={{ fontSize: 20, color: ic === c.icone ? 'var(--accent-color)' : 'var(--color-text-secondary)' }} />
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-text-muted mb-1.5">Cor</p>
+                <p className="hud-label text-[11.5px] mb-2">Cor</p>
                 <ColorPicker value={c.cor} onChange={(cor) => updateCategoria(c.id, { cor })} />
                 <button
                   onClick={() => handleExcluir(c.id)}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-medium mt-4"
-                  style={{ background: '#1e1414', color: '#e2716f' }}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-cond font-semibold uppercase tracking-wider mt-5"
+                  style={{ background: 'var(--color-hud-red-dim)', color: 'var(--color-hud-red)' }}
                 >
                   <IconTrash size={14} />
                   Excluir categoria
@@ -159,7 +158,7 @@ export default function Categorias() {
           </div>
         ))}
         {filtradas.length === 0 && (
-          <p className="text-xs text-text-muted text-center py-6">Nenhuma categoria de {tipo} ainda.</p>
+          <p className="text-[13px] text-text-muted text-center py-6">Nenhuma categoria de {tipo} ainda.</p>
         )}
       </div>
     </div>
@@ -175,20 +174,20 @@ function LimiteMensal({ valor, onSalvar }) {
 
   return (
     <>
-      <p className="text-[11px] text-text-muted mb-1.5">Limite mensal (opcional)</p>
+      <p className="hud-label text-[11.5px] mb-2">Limite mensal (opcional)</p>
       <div className="flex gap-2 mb-3">
         <input
           value={texto}
           onChange={(e) => setTexto(digitsToCurrencyDisplay(e.target.value))}
           placeholder="Sem limite"
           inputMode="numeric"
-          className="flex-1 bg-bg-raised rounded-lg px-3 py-2.5 text-sm outline-none placeholder:text-text-muted"
+          className="flex-1 bg-bg-raised border border-line focus:border-accent rounded-lg px-3 py-2.5 text-[15px] outline-none placeholder:text-text-muted"
         />
         <button
           onClick={() => onSalvar(novo)}
           disabled={!mudou}
-          className="px-4 rounded-lg text-xs font-medium"
-          style={{ background: 'var(--accent-bg)', color: 'var(--accent-color)', opacity: mudou ? 1 : 0.4 }}
+          className="px-4 rounded-lg text-[14px] font-cond font-semibold uppercase tracking-wider"
+          style={{ background: 'var(--accent-bg)', color: 'var(--accent-color)', boxShadow: 'inset 0 0 0 1px var(--accent-color)', opacity: mudou ? 1 : 0.4 }}
         >
           Salvar
         </button>

@@ -128,7 +128,7 @@ export default function ColorWheel({ value, onChange, onCommit }) {
           }}
         />
       </div>
-      <p className="text-[10px] text-text-muted">Brilho</p>
+      <p className="text-[11.5px] text-text-muted">Brilho</p>
     </div>
   )
 }

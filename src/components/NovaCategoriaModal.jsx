@@ -23,41 +23,41 @@ export default function NovaCategoriaModal({ tipoInicial = 'despesa', onClose, o
 
   return (
     <Overlay onClose={onClose}>
-      <p className="text-sm font-medium text-center mb-4">Nova categoria</p>
+      <p className="hud-title text-[22px] text-center mb-5">Nova categoria</p>
       <input
         value={nome}
         onChange={(e) => setNome(e.target.value)}
         placeholder="Nome da categoria"
-        className="w-full bg-bg-raised rounded-lg px-3 py-3 text-sm outline-none mb-3 placeholder:text-text-muted"
+        className="w-full bg-bg-raised border border-line focus:border-accent rounded-lg px-3 py-3 text-[15px] outline-none mb-3 placeholder:text-text-muted"
       />
       <div className="flex gap-1.5 bg-bg-raised rounded-full p-1 mb-3">
         {['despesa', 'receita'].map((t) => (
           <button
             key={t}
             onClick={() => setTipo(t)}
-            className="flex-1 text-center text-xs py-2 rounded-full capitalize"
-            style={t === tipo ? { background: '#333331', color: '#f0f0ee', fontWeight: 500 } : { color: '#8a8a87' }}
+            className="flex-1 text-center text-[14px] py-2 rounded-full font-cond font-semibold uppercase tracking-wider"
+            style={t === tipo ? { background: 'var(--seg-active)', color: 'var(--color-text-primary)', fontWeight: 700, boxShadow: 'inset 0 0 0 1px var(--color-line)' } : { color: 'var(--color-text-secondary)' }}
           >
             {t}
           </button>
         ))}
       </div>
-      <p className="text-[11px] text-text-muted mb-1.5">Ícone</p>
+      <p className="hud-label text-[11.5px] mb-2">Ícone</p>
       <div className="grid grid-cols-6 gap-2 mb-4">
         {ICONES.map((ic) => (
           <button
             key={ic}
             onClick={() => setIcone(ic)}
             className="aspect-square rounded-lg flex items-center justify-center"
-            style={{ background: ic === icone ? '#232323' : '#1a1a1a' }}
+            style={{ background: ic === icone ? 'var(--accent-bg)' : 'var(--color-bg-raised)', boxShadow: ic === icone ? 'inset 0 0 0 1.5px var(--accent-color)' : 'none' }}
           >
-            <i className={`ti ${ic}`} style={{ fontSize: 16, color: ic === icone ? '#e5e5e3' : '#8a8a87' }} />
+            <i className={`ti ${ic}`} style={{ fontSize: 20, color: ic === icone ? 'var(--accent-color)' : 'var(--color-text-secondary)' }} />
           </button>
         ))}
       </div>
-      <p className="text-[11px] text-text-muted mb-1.5">Cor</p>
+      <p className="hud-label text-[11.5px] mb-2">Cor</p>
       <ColorPicker value={cor} onChange={setCor} />
-      <button onClick={handleCriar} className="w-full rounded-lg py-3 text-sm font-medium mt-4" style={{ background: '#e5e5e3', color: '#0a0a0a' }}>
+      <button onClick={handleCriar} className="btn-hud w-full rounded-xl py-3.5 text-[15px] mt-5">
         Criar categoria
       </button>
     </Overlay>

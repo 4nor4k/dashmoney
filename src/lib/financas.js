@@ -103,17 +103,13 @@ export function categoriasPorUso(categorias, transacoes, tipo, ehOutros) {
     })
 }
 
-// Meses do ano que têm movimento: [{ idx: 0..11, receita, despesa }]
-export function balancoAnual(transacoes, ano) {
-  const receitas = Array(12).fill(0)
-  const despesas = Array(12).fill(0)
-  for (const t of transacoes) {
-    if (t.data.slice(0, 4) !== String(ano)) continue
-    const i = Number(t.data.slice(5, 7)) - 1
-    if (t.tipo === 'despesa') despesas[i] += valor(t)
-    else receitas[i] += valor(t)
-  }
-  return receitas
-    .map((receita, idx) => ({ idx, receita, despesa: despesas[idx] }))
-    .filter((m) => m.receita > 0 || m.despesa > 0)
+// "Nível de procurado" (0 a 5 estrelas) da Visão geral: quanto da receita do
+// mês já foi gasto. Gastar até metade da renda não acende nenhuma estrela;
+// gastar mais do que entrou acende quatro ou cinco.
+const FAIXAS_ALERTA = [0.5, 0.7, 0.85, 1, 1.2]
+export function nivelDeAlerta(receitas, despesas) {
+  if (despesas <= 0) return 0
+  if (receitas <= 0) return FAIXAS_ALERTA.length
+  const proporcao = despesas / receitas
+  return FAIXAS_ALERTA.filter((faixa) => proporcao > faixa).length
 }

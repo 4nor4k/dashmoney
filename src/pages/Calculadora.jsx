@@ -40,17 +40,17 @@ export default function Calculadora() {
   return (
     <div className="max-w-md lg:max-w-2xl mx-auto px-4 pt-4 pb-56 lg:px-9 lg:pt-7 lg:pb-10">
       <div className="flex items-center justify-between mb-5">
-        <span className="text-sm font-medium">Calculadora</span>
+        <span className="hud-title">Calculadora</span>
         <button onClick={() => setExpr('')} className="text-text-secondary">
-          <IconTrash size={18} />
+          <IconTrash size={22} />
         </button>
       </div>
 
-      <div className="bg-bg-card rounded-2xl p-5 mb-4 min-h-[110px] flex flex-col justify-end">
-        <p className="text-sm text-text-secondary text-right mb-2 break-all">
+      <div className="hud-card rounded-2xl p-5 mb-4 min-h-[130px] flex flex-col justify-end">
+        <p className="num text-lg text-text-secondary text-right mb-2 break-all">
           {expr ? expr.replace(/\*/g, ' X ').replace(/\//g, ' ÷ ') : '0'}
         </p>
-        <p className="text-4xl font-medium text-right break-all">{result}</p>
+        <p className="hud-num text-hud-green glow-green text-[52px] text-right break-all">{result}</p>
       </div>
 
       <div className="grid grid-cols-4 gap-2.5">
@@ -61,22 +61,22 @@ export default function Calculadora() {
             <button
               key={k}
               onClick={() => pressKey(k)}
-              className="aspect-square rounded-full text-xl flex items-center justify-center"
+              className="aspect-square rounded-2xl text-[26px] font-cond font-semibold flex items-center justify-center active:scale-95 transition-transform"
               style={
                 isEquals
-                  ? { background: 'var(--accent-color)', color: '#1a0d05' }
+                  ? { background: 'var(--sunset)', color: '#fff', boxShadow: '0 0 0 2px #07050c, 0 4px 0 2px rgba(0,0,0,0.55)' }
                   : isOp || k === 'back'
-                  ? { background: '#141414', color: k === 'back' ? '#8a8a87' : 'var(--accent-color)' }
-                  : { background: '#1a1a1a', color: '#e5e5e3' }
+                  ? { background: 'var(--color-bg-card)', color: k === 'back' ? 'var(--color-text-secondary)' : 'var(--accent-color)', boxShadow: 'inset 0 0 0 1px var(--color-line)' }
+                  : { background: 'var(--color-bg-raised)', color: 'var(--color-text-primary)' }
               }
             >
-              {k === 'back' ? <IconBackspace size={18} /> : k === '*' ? <IconX size={16} /> : LABEL[k] || k}
+              {k === 'back' ? <IconBackspace size={24} /> : k === '*' ? <IconX size={22} stroke={2.5} /> : LABEL[k] || k}
             </button>
           )
         })}
       </div>
 
-      <p className="text-[10px] text-text-muted text-center mt-3.5">
+      <p className="text-[12px] text-text-muted text-center mt-4">
         O cálculo continua salvo ao trocar de tela — só some ao tocar na lixeira
       </p>
     </div>

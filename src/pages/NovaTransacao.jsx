@@ -137,12 +137,12 @@ export default function NovaTransacao() {
     <div className="max-w-md lg:max-w-xl mx-auto px-4 pt-4 pb-56 lg:px-9 lg:pt-7 lg:pb-10">
       <div className="flex items-center justify-between mb-4">
         <button onClick={voltar} className="text-text-secondary">
-          <IconX size={18} />
+          <IconX size={24} />
         </button>
-        <span className="text-sm font-medium">{transacaoEditando ? 'Editar transação' : 'Nova transação'}</span>
+        <span className="hud-title">{transacaoEditando ? 'Editar transação' : 'Nova transação'}</span>
         {transacaoEditando ? (
           <button onClick={handleClickExcluir} className="text-text-secondary">
-            <IconTrash size={18} />
+            <IconTrash size={22} />
           </button>
         ) : (
           <div className="w-[18px]" />
@@ -154,9 +154,9 @@ export default function NovaTransacao() {
           const isActive = t === tipo
           const style = isActive
             ? t === 'despesa'
-              ? { background: '#2a1e1e', color: '#e2716f', fontWeight: 500 }
-              : { background: '#1e2e24', color: '#7fd88f', fontWeight: 500 }
-            : { color: '#8a8a87' }
+              ? { background: 'var(--accent-bg)', color: 'var(--color-hud-pink)', fontWeight: 700, boxShadow: 'inset 0 0 0 1.5px var(--color-hud-pink)' }
+              : { background: 'var(--color-hud-green-dim)', color: 'var(--color-hud-green)', fontWeight: 700, boxShadow: 'inset 0 0 0 1.5px var(--color-hud-green)' }
+            : { color: 'var(--color-text-secondary)' }
           return (
             <button
               key={t}
@@ -164,7 +164,7 @@ export default function NovaTransacao() {
                 setTipo(t)
                 setCategoriaId('')
               }}
-              className="flex-1 text-center text-xs py-2 rounded-full capitalize"
+              className="flex-1 text-center text-[14px] py-2 rounded-full font-cond font-semibold uppercase tracking-wider"
               style={style}
             >
               {t}
@@ -174,14 +174,14 @@ export default function NovaTransacao() {
       </div>
 
       <div className="text-center mb-5">
-        <p className="text-[11px] text-text-muted mb-1.5">Valor</p>
+        <p className="hud-label mb-2">Valor</p>
         <input
           value={valor}
           onChange={(e) => setValor(digitsToCurrencyDisplay(e.target.value))}
           placeholder="0,00"
           inputMode="numeric"
           autoFocus={!transacaoEditando}
-          className="bg-transparent text-center text-4xl font-medium w-full outline-none placeholder:text-text-muted"
+          className={`hud-num bg-transparent text-center text-[56px] w-full outline-none placeholder:text-text-muted ${tipo === 'receita' ? 'text-hud-green glow-green' : 'text-hud-pink glow-pink'}`}
         />
       </div>
 
@@ -209,13 +209,13 @@ export default function NovaTransacao() {
             <button
               key={String(opcao)}
               onClick={() => setPagoManual(opcao)}
-              className="flex-1 flex items-center justify-center gap-1.5 text-xs py-2 rounded-full"
+              className="flex-1 flex items-center justify-center gap-1.5 text-[14px] py-2 rounded-full font-cond font-semibold uppercase tracking-wider"
               style={
                 pago === opcao
                   ? opcao
-                    ? { background: '#1e2e24', color: '#7fd88f', fontWeight: 500 }
-                    : { background: '#333331', color: '#f0f0ee', fontWeight: 500 }
-                  : { color: '#8a8a87' }
+                    ? { background: 'var(--color-hud-green-dim)', color: 'var(--color-hud-green)', fontWeight: 700 }
+                    : { background: 'var(--seg-active)', color: 'var(--color-text-primary)', fontWeight: 700, boxShadow: 'inset 0 0 0 1px var(--color-line)' }
+                  : { color: 'var(--color-text-secondary)' }
               }
             >
               {opcao ? <IconCheck size={14} /> : <IconClock size={14} />}
@@ -224,39 +224,39 @@ export default function NovaTransacao() {
           ))}
         </div>
         {ehCartao(conta) && tipo === 'despesa' && (
-          <p className="text-[10px] text-text-muted mt-1.5">
+          <p className="text-[11.5px] text-text-muted mt-1.5">
             No cartão, a compra fica em aberto e usa o limite até você pagar a fatura.
           </p>
         )}
       </Secao>
 
       <div className="mb-3">
-        <p className="text-[11px] text-text-muted mb-1.5">Data</p>
+        <p className="hud-label text-[11.5px] mb-2">Data</p>
         <input
           type="date"
           value={data}
           onChange={(e) => setData(e.target.value)}
-          className="w-full bg-bg-card rounded-lg px-3 py-3 text-sm outline-none"
+          className="w-full bg-bg-card border border-line focus:border-accent rounded-xl px-3.5 py-3 text-[15px] outline-none"
         />
       </div>
 
       <div className="mb-3">
-        <p className="text-[11px] text-text-muted mb-1.5">Descrição</p>
+        <p className="hud-label text-[11.5px] mb-2">Descrição</p>
         <input
           value={anotacao}
           onChange={(e) => setAnotacao(e.target.value)}
           placeholder="Ex: Conta de luz"
-          className="w-full bg-bg-card rounded-lg px-3 py-3 text-sm outline-none placeholder:text-text-muted"
+          className="w-full bg-bg-card border border-line focus:border-accent rounded-xl px-3.5 py-3 text-[15px] outline-none placeholder:text-text-muted"
         />
       </div>
 
       {!transacaoEditando && (
-        <div className="bg-bg-card rounded-lg p-3 mb-5">
+        <div className="hud-card rounded-xl p-3.5 mb-6">
           <button
             onClick={() => setRepetirAberto((v) => !v)}
             className="w-full flex justify-between items-center"
           >
-            <span className="text-sm">Repetir essa transação</span>
+            <span className="text-[15px] font-medium">Repetir essa transação</span>
             <IconChevronDown size={16} className={`text-text-secondary transition-transform ${repetirAberto ? 'rotate-180' : ''}`} />
           </button>
 
@@ -267,26 +267,26 @@ export default function NovaTransacao() {
                   <button
                     key={t}
                     onClick={() => setRepetirTipo(t)}
-                    className="flex-1 text-center text-xs py-2 rounded-full capitalize"
-                    style={t === repetirTipo ? { background: '#333331', color: '#f0f0ee', fontWeight: 500 } : { color: '#8a8a87' }}
+                    className="flex-1 text-center text-[14px] py-2 rounded-full font-cond font-semibold uppercase tracking-wider"
+                    style={t === repetirTipo ? { background: 'var(--seg-active)', color: 'var(--color-text-primary)', fontWeight: 700, boxShadow: 'inset 0 0 0 1px var(--color-line)' } : { color: 'var(--color-text-secondary)' }}
                   >
                     {t}
                   </button>
                 ))}
               </div>
               {repetirTipo === 'fixa' ? (
-                <p className="text-xs text-text-secondary leading-relaxed">
+                <p className="text-[13px] text-text-secondary leading-relaxed">
                   Essa despesa se repete todo mês, sem data pra acabar. Você pode editar ou encerrar quando quiser.
                 </p>
               ) : (
                 <div>
-                  <p className="text-[11px] text-text-muted mb-1.5">Número de parcelas</p>
+                  <p className="hud-label text-[11.5px] mb-2">Número de parcelas</p>
                   <input
                     type="number"
                     min={2}
                     value={numeroParcelas}
                     onChange={(e) => setNumeroParcelas(e.target.value)}
-                    className="w-full bg-bg-raised rounded-lg px-3 py-3 text-sm outline-none"
+                    className="w-full bg-bg-raised border border-line focus:border-accent rounded-lg px-3 py-3 text-[15px] outline-none"
                   />
                 </div>
               )}
@@ -298,8 +298,7 @@ export default function NovaTransacao() {
       <button
         onClick={handleConfirm}
         disabled={!valor || !contaId || salvando}
-        className="w-full rounded-full py-3.5 text-sm font-medium"
-        style={{ background: 'var(--accent-color)', color: '#1a0d05', opacity: !valor || !contaId ? 0.5 : 1 }}
+        className="btn-hud w-full rounded-2xl py-4 text-[17px]"
       >
         {salvando ? 'Salvando...' : transacaoEditando ? 'Salvar alterações' : 'Salvar transação'}
       </button>
@@ -327,15 +326,15 @@ export default function NovaTransacao() {
               <IconRepeat size={20} style={{ color: 'var(--accent-color)' }} />
             </div>
           </div>
-          <p className="text-sm font-medium text-center mb-1.5">Essa transação se repete</p>
-          <p className="text-xs text-text-secondary text-center mb-5">O que você quer alterar?</p>
+          <p className="hud-title text-[22px] text-center mb-2">Essa transação se repete</p>
+          <p className="text-[13px] text-text-secondary text-center mb-5">O que você quer alterar?</p>
 
           <button
             onClick={() => handleConfirmarEdicao('este')}
             className="w-full bg-bg-raised rounded-xl p-3.5 mb-2 text-left"
           >
-            <p className="text-sm">Somente este mês</p>
-            <p className="text-[11px] text-text-muted mt-0.5">Os outros meses continuam como estavam</p>
+            <p className="text-[15px]">Somente este mês</p>
+            <p className="text-[12.5px] text-text-muted mt-0.5">Os outros meses continuam como estavam</p>
           </button>
 
           <button
@@ -343,11 +342,11 @@ export default function NovaTransacao() {
             className="w-full rounded-xl p-3.5 mb-4 text-left"
             style={{ background: 'var(--accent-bg)' }}
           >
-            <p className="text-sm font-medium" style={{ color: 'var(--accent-color)' }}>Este e os próximos meses</p>
-            <p className="text-[11px] mt-0.5" style={{ color: 'var(--accent-color)', opacity: 0.75 }}>Aplica a mudança às ocorrências futuras ainda em aberto</p>
+            <p className="text-[15px] font-medium" style={{ color: 'var(--accent-color)' }}>Este e os próximos meses</p>
+            <p className="text-[12.5px] mt-0.5" style={{ color: 'var(--accent-color)', opacity: 0.75 }}>Aplica a mudança às ocorrências futuras ainda em aberto</p>
           </button>
 
-          <button onClick={() => setConfirmandoEdicao(false)} className="w-full text-xs text-text-secondary py-1">
+          <button onClick={() => setConfirmandoEdicao(false)} className="w-full text-[13px] text-text-secondary py-1">
             Cancelar
           </button>
         </Overlay>
@@ -360,15 +359,15 @@ export default function NovaTransacao() {
               <IconRepeat size={20} style={{ color: 'var(--accent-color)' }} />
             </div>
           </div>
-          <p className="text-sm font-medium text-center mb-1.5">Essa transação se repete</p>
-          <p className="text-xs text-text-secondary text-center mb-5">O que você quer excluir?</p>
+          <p className="hud-title text-[22px] text-center mb-2">Essa transação se repete</p>
+          <p className="text-[13px] text-text-secondary text-center mb-5">O que você quer excluir?</p>
 
           <button
             onClick={() => handleExcluir('este')}
             className="w-full bg-bg-raised rounded-xl p-3.5 mb-2 text-left"
           >
-            <p className="text-sm">Somente este mês</p>
-            <p className="text-[11px] text-text-muted mt-0.5">Os outros meses continuam como estavam</p>
+            <p className="text-[15px]">Somente este mês</p>
+            <p className="text-[12.5px] text-text-muted mt-0.5">Os outros meses continuam como estavam</p>
           </button>
 
           <button
@@ -376,11 +375,11 @@ export default function NovaTransacao() {
             className="w-full rounded-xl p-3.5 mb-4 text-left"
             style={{ background: 'var(--accent-bg)' }}
           >
-            <p className="text-sm font-medium" style={{ color: 'var(--accent-color)' }}>Este e os próximos meses</p>
-            <p className="text-[11px] mt-0.5" style={{ color: 'var(--accent-color)', opacity: 0.75 }}>Remove todas as ocorrências futuras</p>
+            <p className="text-[15px] font-medium" style={{ color: 'var(--accent-color)' }}>Este e os próximos meses</p>
+            <p className="text-[12.5px] mt-0.5" style={{ color: 'var(--accent-color)', opacity: 0.75 }}>Remove todas as ocorrências futuras</p>
           </button>
 
-          <button onClick={() => setConfirmandoExclusao(false)} className="w-full text-xs text-text-secondary py-1">
+          <button onClick={() => setConfirmandoExclusao(false)} className="w-full text-[13px] text-text-secondary py-1">
             Cancelar
           </button>
         </Overlay>
@@ -393,8 +392,8 @@ function Secao({ label, dica, children }) {
   return (
     <div className="mb-4">
       <div className="flex items-baseline justify-between mb-1.5">
-        <p className="text-[11px] text-text-muted">{label}</p>
-        {dica && <p className="text-[10px] text-text-muted">{dica}</p>}
+        <p className="hud-label text-[11.5px]">{label}</p>
+        {dica && <p className="text-[11.5px] text-text-muted">{dica}</p>}
       </div>
       {children}
     </div>
@@ -406,14 +405,14 @@ function Chip({ item, ativo, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs whitespace-nowrap flex-shrink-0"
+      className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-[14px] font-medium whitespace-nowrap flex-shrink-0"
       style={
         ativo
           ? { background: 'var(--accent-bg)', color: 'var(--accent-color)', boxShadow: 'inset 0 0 0 1px var(--accent-color)' }
-          : { background: '#141414', color: '#e5e5e3' }
+          : { background: 'var(--color-bg-card)', color: 'var(--color-text-primary)', boxShadow: 'inset 0 0 0 1px var(--color-line)' }
       }
     >
-      {item.icone && <i className={`ti ${item.icone}`} style={{ fontSize: 14, color: ativo ? 'var(--accent-color)' : item.cor || '#8a8a87' }} />}
+      {item.icone && <i className={`ti ${item.icone}`} style={{ fontSize: 17, color: ativo ? 'var(--accent-color)' : item.cor || 'var(--color-text-secondary)' }} />}
       {item.nome}
     </button>
   )
@@ -424,10 +423,10 @@ function ChipNovo({ onClick }) {
     <button
       onClick={onClick}
       aria-label="Criar novo"
-      className="flex items-center justify-center w-9 h-[34px] rounded-full text-text-secondary flex-shrink-0"
-      style={{ background: '#141414' }}
+      className="flex items-center justify-center w-11 h-[42px] rounded-xl text-text-secondary flex-shrink-0"
+      style={{ background: 'var(--color-bg-card)', boxShadow: 'inset 0 0 0 1px var(--color-line)' }}
     >
-      <IconPlus size={14} />
+      <IconPlus size={18} />
     </button>
   )
 }

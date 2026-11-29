@@ -300,12 +300,8 @@ export function DataProvider({ children }) {
     }
   }, [isDemo, user, acoes])
 
-  // Cor de destaque do app vem do perfil.
-  useEffect(() => {
-    if (!perfil) return
-    document.documentElement.style.setProperty('--accent-color', perfil.cor)
-    document.documentElement.style.setProperty('--accent-bg', perfil.cor_bg)
-  }, [perfil])
+  // A cor de destaque agora é do tema (index.css). O perfil ainda guarda
+  // cor/cor_bg no banco, mas não sobrescreve mais o visual.
 
   const contasOrdenadas = useMemo(
     () => [...contas].sort((a, b) => (a.ordem ?? 999) - (b.ordem ?? 999)),

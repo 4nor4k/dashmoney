@@ -21,22 +21,22 @@ export default function LockScreen({ onUnlock }) {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 max-w-sm mx-auto text-center">
-      <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5" style={{ background: 'var(--accent-bg)' }}>
-        <IconLock size={26} style={{ color: 'var(--accent-color)' }} />
+      <div className="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style={{ background: '#ffd447', boxShadow: '0 0 0 3px #fff, 0 0 0 5px #07050c, 3px 5px 0 4px rgba(0,0,0,0.45)' }}>
+        <IconLock size={38} stroke={2.25} style={{ color: '#ff4fa3', filter: 'drop-shadow(1.5px 2px 0 #07050c)' }} />
       </div>
-      <p className="text-sm font-medium mb-1.5">Financeiro bloqueado</p>
-      <p className="text-xs text-text-secondary mb-8">Use a biometria do aparelho pra continuar</p>
+      <p className="hud-title text-[32px] mb-2">Financeiro bloqueado</p>
+      <p className="text-sm text-text-secondary mb-10">Use a biometria do aparelho pra continuar</p>
 
       <button
         onClick={handleDesbloquear}
         disabled={tentando}
-        className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-        style={{ background: 'var(--accent-color)', opacity: tentando ? 0.6 : 1 }}
+        className="btn-hud w-[72px] h-[72px] rounded-[22px] flex items-center justify-center mb-5"
+        style={{ opacity: tentando ? 0.6 : 1 }}
       >
-        <IconFingerprint size={28} color="#1a0d05" />
+        <IconFingerprint size={34} color="var(--on-accent)" />
       </button>
 
-      {erro && <p className="text-xs" style={{ color: '#e2716f' }}>Não foi possível verificar. Toca de novo pra tentar.</p>}
+      {erro && <p className="text-sm" style={{ color: 'var(--color-hud-red)' }}>Não foi possível verificar. Toca de novo pra tentar.</p>}
     </div>
   )
 }

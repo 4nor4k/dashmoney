@@ -48,34 +48,34 @@ export default function SideMenu({ onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-bg-base flex flex-col px-4 pt-5 pb-6">
+    <div className="fixed inset-0 z-50 bg-bg-base flex flex-col px-4 pt-5 pb-6 overflow-y-auto">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'var(--accent-bg)' }}>
-            <IconUser size={17} style={{ color: 'var(--accent-color)' }} />
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: '#ffd447', boxShadow: '0 0 0 2px #fff, 0 0 0 4px #07050c' }}>
+            <IconUser size={22} stroke={2.25} style={{ color: '#ff4fa3' }} />
           </div>
-          <p className="text-xs font-medium">{isDemo ? 'Modo demo' : user?.email?.split('@')[0]}</p>
+          <p className="hud-title text-[22px] ml-1">{isDemo ? 'Modo demo' : user?.email?.split('@')[0]}</p>
         </div>
         <button onClick={onClose} className="text-text-secondary">
-          <IconX size={18} />
+          <IconX size={24} />
         </button>
       </div>
 
-      <p className="text-[11px] text-text-secondary mb-2">Navegar</p>
+      <p className="hud-label mb-2">Navegar</p>
       <div className="flex flex-col gap-1 mb-auto">
         {NAV_ITEMS.filter((item) => !item.end).map((item) => (
           <button
             key={item.path}
             onClick={() => irPara(item.path)}
-            className="flex items-center gap-3 px-2.5 py-2.5 rounded-xl hover:bg-bg-card text-left"
+            className="flex items-center gap-3.5 px-2.5 py-3 rounded-xl hover:bg-bg-card active:bg-bg-card text-left"
           >
-            <item.icon size={18} className="text-text-secondary flex-shrink-0" />
-            <span className="text-sm flex-1">{item.label}</span>
+            <item.icon size={24} className="text-hud-pink flex-shrink-0" />
+            <span className="font-cond font-semibold uppercase tracking-[0.06em] text-[20px] flex-1">{item.label}</span>
           </button>
         ))}
       </div>
 
-      <p className="text-[11px] text-text-secondary mb-2 mt-2">Configurações</p>
+      <p className="hud-label mb-2 mt-4">Configurações</p>
       <Interruptor
         icon={IconTargetArrow}
         label="Limites por categoria"
@@ -97,20 +97,20 @@ export default function SideMenu({ onClose }) {
             onClose()
             abrirAlterarSenha()
           }}
-          className="w-full bg-bg-card rounded-xl px-3 py-2.5 flex items-center justify-between mb-2"
+          className="w-full hud-card rounded-xl px-3.5 py-3 flex items-center justify-between mb-2"
         >
           <span className="flex items-center gap-2.5">
-            <IconKey size={17} className="text-text-secondary" />
-            <span className="text-xs">Alterar senha</span>
+            <IconKey size={19} className="text-text-secondary" />
+            <span className="text-[15px]">Alterar senha</span>
           </span>
           <IconChevronRight size={15} className="text-text-muted" />
         </button>
       )}
-      {bioErro && <p className="text-[10px] text-center mb-2" style={{ color: '#e2716f' }}>{bioErro}</p>}
+      {bioErro && <p className="text-[11.5px] text-center mb-2" style={{ color: 'var(--color-hud-red)' }}>{bioErro}</p>}
 
       <button
         onClick={() => setConfirmandoSair(true)}
-        className="w-full bg-[#1e1414] text-[#e2716f] rounded-xl py-3 text-sm font-medium flex items-center justify-center gap-2 mt-2"
+        className="w-full bg-hud-red-dim text-hud-red rounded-xl py-3.5 text-[15px] font-cond font-semibold uppercase tracking-wider flex items-center justify-center gap-2 mt-2"
       >
         <IconLogout size={16} />
         Sair da conta
@@ -119,22 +119,22 @@ export default function SideMenu({ onClose }) {
       {confirmandoSair && (
         <Overlay onClose={() => setConfirmandoSair(false)}>
           <div className="flex justify-center mb-3.5">
-            <div className="w-11 h-11 rounded-full flex items-center justify-center" style={{ background: '#1e1414' }}>
-              <IconLogout size={20} color="#e2716f" />
+            <div className="w-11 h-11 rounded-full flex items-center justify-center" style={{ background: 'var(--color-hud-red-dim)' }}>
+              <IconLogout size={20} color="var(--color-hud-red)" />
             </div>
           </div>
-          <p className="text-sm font-medium text-center mb-1.5">Sair da conta?</p>
-          <p className="text-xs text-text-secondary text-center mb-5">
+          <p className="hud-title text-[22px] text-center mb-2">Sair da conta?</p>
+          <p className="text-[13px] text-text-secondary text-center mb-5">
             Você vai precisar entrar de novo com seu email e senha pra acessar seus dados.
           </p>
           <button
             onClick={confirmarSair}
-            className="w-full rounded-xl py-3.5 text-sm font-medium mb-2"
-            style={{ background: '#1e1414', color: '#e2716f' }}
+            className="w-full rounded-xl py-3.5 text-[15px] font-cond font-semibold uppercase tracking-wider mb-2"
+            style={{ background: 'var(--color-hud-red-dim)', color: 'var(--color-hud-red)' }}
           >
             Sair da conta
           </button>
-          <button onClick={() => setConfirmandoSair(false)} className="w-full text-xs text-text-secondary py-1">
+          <button onClick={() => setConfirmandoSair(false)} className="w-full text-[13px] text-text-secondary py-1">
             Cancelar
           </button>
         </Overlay>
