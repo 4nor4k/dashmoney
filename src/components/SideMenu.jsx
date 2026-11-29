@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IconX, IconFingerprint, IconLogout, IconUser, IconTargetArrow } from '@tabler/icons-react'
+import { IconX, IconFingerprint, IconLogout, IconUser, IconTargetArrow, IconKey, IconChevronRight } from '@tabler/icons-react'
 import { useAuth } from '../context/AuthContext'
 import { usePreferencias } from '../context/PreferenciasContext'
 import Overlay from './Overlay'
@@ -11,7 +11,7 @@ import { biometriaAtiva, biometriaDisponivel, registrarBiometria, desativarBiome
 // Menu de tela cheia do mobile (aberto pelo ☰ do Dashboard).
 export default function SideMenu({ onClose }) {
   const navigate = useNavigate()
-  const { user, isDemo, signOut } = useAuth()
+  const { user, isDemo, signOut, abrirAlterarSenha } = useAuth()
   const { limitesAtivos, setLimitesAtivos } = usePreferencias()
   const [bioAtiva, setBioAtiva] = useState(biometriaAtiva())
   const [bioErro, setBioErro] = useState('')
@@ -91,6 +91,21 @@ export default function SideMenu({ onClose }) {
         onClick={toggleBiometria}
         className="mb-2"
       />
+      {!isDemo && (
+        <button
+          onClick={() => {
+            onClose()
+            abrirAlterarSenha()
+          }}
+          className="w-full bg-bg-card rounded-xl px-3 py-2.5 flex items-center justify-between mb-2"
+        >
+          <span className="flex items-center gap-2.5">
+            <IconKey size={17} className="text-text-secondary" />
+            <span className="text-xs">Alterar senha</span>
+          </span>
+          <IconChevronRight size={15} className="text-text-muted" />
+        </button>
+      )}
       {bioErro && <p className="text-[10px] text-center mb-2" style={{ color: '#e2716f' }}>{bioErro}</p>}
 
       <button

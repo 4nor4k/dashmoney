@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { IconLogout, IconTargetArrow } from '@tabler/icons-react'
+import { IconLogout, IconTargetArrow, IconKey } from '@tabler/icons-react'
 import { useAuth } from '../context/AuthContext'
 import { usePreferencias } from '../context/PreferenciasContext'
 import { NAV_ITEMS } from './navItems'
@@ -9,7 +9,7 @@ import logo from '../assets/logo.svg'
 // Barra lateral fixa das telas grandes (no mobile, o equivalente é o SideMenu).
 export default function Sidebar() {
   const navigate = useNavigate()
-  const { signOut } = useAuth()
+  const { signOut, isDemo, abrirAlterarSenha } = useAuth()
   const { limitesAtivos, setLimitesAtivos } = usePreferencias()
 
   async function handleSair() {
@@ -58,6 +58,15 @@ export default function Sidebar() {
           onClick={() => setLimitesAtivos(!limitesAtivos)}
         />
       </div>
+
+      {!isDemo && (
+        <button
+          onClick={abrirAlterarSenha}
+          className="flex items-center gap-2 px-2.5 py-2 -mt-3 rounded-lg text-text-secondary hover:bg-bg-card text-xs"
+        >
+          <IconKey size={15} /> Alterar senha
+        </button>
+      )}
 
       <button
         onClick={handleSair}

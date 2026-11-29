@@ -9,7 +9,8 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [isDemo, setIsDemo] = useState(() => localStorage.getItem(DEMO_KEY) === '1')
   const [loading, setLoading] = useState(true)
-  // Entrou pelo link do e-mail de "esqueci minha senha": mostra a tela de nova senha.
+  // Tela de nova senha: aberta pelo link de "esqueci minha senha" ou pelo
+  // "Alterar senha" do menu.
   const [recuperandoSenha, setRecuperandoSenha] = useState(abertoPorLinkDeRecuperacao)
 
   async function definirNovaSenha(password) {
@@ -53,6 +54,8 @@ export function AuthProvider({ children }) {
     loading,
     recuperandoSenha: recuperandoSenha && !!session,
     definirNovaSenha,
+    abrirAlterarSenha: () => setRecuperandoSenha(true),
+    fecharAlterarSenha: () => setRecuperandoSenha(false),
     enterDemo,
     signOut,
   }

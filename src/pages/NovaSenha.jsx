@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { IconLock } from '@tabler/icons-react'
 import { useAuth } from '../context/AuthContext'
 
-// Aberta pelo link do e-mail de "esqueci minha senha". O Supabase já fez o
-// login temporário pelo link; aqui o usuário só escolhe a senha nova.
+// Aberta pelo link de "esqueci minha senha" (o Supabase já fez o login pelo
+// link) ou pelo "Alterar senha" do menu. Aqui o usuário só escolhe a senha nova.
 export default function NovaSenha() {
-  const { definirNovaSenha, signOut } = useAuth()
+  const { definirNovaSenha, fecharAlterarSenha } = useAuth()
   const [senha, setSenha] = useState('')
   const [confirmacao, setConfirmacao] = useState('')
   const [erro, setErro] = useState('')
@@ -65,7 +65,7 @@ export default function NovaSenha() {
         </button>
       </form>
 
-      <button onClick={signOut} className="text-xs text-text-secondary">
+      <button onClick={fecharAlterarSenha} className="text-xs text-text-secondary">
         Cancelar
       </button>
     </div>
