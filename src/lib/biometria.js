@@ -34,7 +34,7 @@ export async function registrarBiometria(nomeUsuario) {
   const credential = await navigator.credentials.create({
     publicKey: {
       challenge,
-      rp: { name: 'Financeiro' },
+      rp: { name: 'Dashmoney' },
       user: { id: userId, name: nomeUsuario || 'usuario', displayName: nomeUsuario || 'Usuário' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },

@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
-        name: 'Financeiro',
-        short_name: 'Financeiro',
-        description: 'Controle financeiro pessoal',
+        name: 'Dashmoney',
+        short_name: 'Dashmoney',
+        description: 'Controle financeiro pessoal com cara de HUD de jogo',
         theme_color: '#0b0912',
         background_color: '#0b0912',
         display: 'standalone',

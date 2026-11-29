@@ -23,7 +23,7 @@ export default function Sidebar() {
     <aside className="hidden lg:flex w-[240px] shrink-0 h-screen sticky top-0 flex-col gap-5 px-3.5 py-6 border-r border-line bg-bg-base/60">
       <div className="flex items-center gap-2.5 px-1.5">
         <img src={logo} alt="" className="w-7 h-7" />
-        <span className="hud-title text-[24px]">Financeiro</span>
+        <span className="hud-title text-[24px]">Dashmoney</span>
       </div>
 
       <nav className="flex flex-col gap-0.5 flex-1 overflow-y-auto">

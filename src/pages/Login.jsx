@@ -78,8 +78,8 @@ export default function Login() {
   return (
     <div className="noise-bg min-h-screen flex flex-col justify-center px-6 max-w-sm mx-auto">
       <div className="flex flex-col items-center mb-8">
-        <img src={logo} alt="Financeiro" className="w-16 h-16 mb-4" style={{ filter: 'drop-shadow(0 0 22px rgba(76,240,143,0.3))' }} />
-        <h1 className="hud-title text-[44px]">Financeiro</h1>
+        <img src={logo} alt="Dashmoney" className="w-16 h-16 mb-4" style={{ filter: 'drop-shadow(0 0 22px rgba(76,240,143,0.3))' }} />
+        <h1 className="hud-title text-[44px]">Dashmoney</h1>
         <p className="text-[15px] text-text-secondary mt-2">Seu controle financeiro do dia a dia</p>
       </div>
 
