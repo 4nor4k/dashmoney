@@ -1,0 +1,42 @@
+name: Supabase keep-alive
+
+# O Supabase gratuito pausa o projeto quando o banco fica ~1 semana com pouca
+# atividade. Esta rotina faz uma consulta leve a cada 3 dias para manter o
+# banco ativo, mesmo quando ninguém usa o app.
+#
+# Precisa de dois secrets no repositório (Settings > Secrets and variables >
+# Actions): SUPABASE_URL e SUPABASE_ANON_KEY -- os mesmos valores do .env.
+# Sem eles, a rotina só avisa e não faz nada.
+
+on:
+  schedule:
+    - cron: '0 12 */3 * *' # a cada 3 dias, 12h UTC (9h em Brasília)
+  workflow_dispatch: # botão "Run workflow" pra testar na mão
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consulta leve no banco
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Secrets SUPABASE_URL e SUPABASE_ANON_KEY não configurados -- keep-alive ignorado. Veja o README."
+            exit 0
+          fi
+
+          # Lê no máximo 1 linha. Com as regras de segurança (RLS), a chave
+          # anon não enxerga dado nenhum -- mas a consulta chega ao banco, e é
+          # isso que conta como atividade.
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+            "${SUPABASE_URL%/}/rest/v1/categorias?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY")
+
+          echo "Resposta do Supabase: HTTP $status"
+          if [ "$status" != "200" ]; then
+            echo "::error::O Supabase respondeu HTTP $status. Se o projeto estiver pausado, reative em https://supabase.com/dashboard (Resume project). Confira também se os secrets estão certos e se o schema.sql foi rodado."
+            exit 1
+          fi
