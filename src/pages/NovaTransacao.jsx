@@ -1,27 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { IconX, IconPlus, IconChevronDown, IconTrash, IconRepeat } from '@tabler/icons-react'
+import { IconX, IconPlus, IconChevronDown, IconTrash, IconRepeat, IconCheck, IconClock } from '@tabler/icons-react'
 import { useData } from '../context/DataContext'
 import { digitsToCurrencyDisplay, currencyDisplayToNumber, numberToCurrencyDisplay } from '../lib/format'
+import { hojeISO } from '../lib/datas'
+import { ehCartao, statusConsolidado, categoriasPorUso } from '../lib/financas'
+import { ehOutros } from '../lib/padroes'
+import { useStoredState } from '../lib/useStoredState'
 import NovaContaModal from '../components/NovaContaModal'
 import NovaCategoriaModal from '../components/NovaCategoriaModal'
-import PickerField from '../components/PickerField'
 import Overlay from '../components/Overlay'
 
 export default function NovaTransacao() {
   const navigate = useNavigate()
   const location = useLocation()
   const editId = location.state?.editId
-  const { contas, categorias, transacoes, addConta, addCategoria, addTransacao, updateTransacao, excluirTransacao } = useData()
+  const {
+    contas,
+    categorias,
+    transacoes,
+    addConta,
+    addCategoria,
+    categoriaOutros,
+    addTransacao,
+    updateTransacao,
+    excluirTransacao,
+  } = useData()
 
   const transacaoEditando = editId ? transacoes.find((t) => t.id === editId) : null
+  const [ultimaContaId, setUltimaContaId] = useStoredState('financeiro:ultima-conta', '')
 
   const [tipo, setTipo] = useState(transacaoEditando?.tipo || 'despesa')
   const [valor, setValor] = useState(transacaoEditando ? numberToCurrencyDisplay(transacaoEditando.valor) : '')
   const [contaId, setContaId] = useState(transacaoEditando?.conta_id || '')
   const [categoriaId, setCategoriaId] = useState(transacaoEditando?.categoria_id || '')
-  const [data, setData] = useState(transacaoEditando?.data || new Date().toISOString().slice(0, 10))
+  const [data, setData] = useState(transacaoEditando?.data || hojeISO())
   const [anotacao, setAnotacao] = useState(transacaoEditando?.anotacao || '')
+  // null = automático (decide pela data e pela conta); senão a escolha do usuário
+  const [pagoManual, setPagoManual] = useState(transacaoEditando ? transacaoEditando.status !== 'pendente' : null)
   const [repetirAberto, setRepetirAberto] = useState(false)
   const [repetirTipo, setRepetirTipo] = useState('fixa')
   const [numeroParcelas, setNumeroParcelas] = useState(10)
@@ -31,7 +47,32 @@ export default function NovaTransacao() {
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
   const [confirmandoEdicao, setConfirmandoEdicao] = useState(false)
 
-  const categoriasFiltradas = categorias.filter((c) => c.tipo === tipo)
+  // Conta já vem escolhida: a última usada ou, se não houver, a primeira.
+  useEffect(() => {
+    if (contaId || !contas.length) return
+    setContaId(contas.find((c) => c.id === ultimaContaId)?.id || contas[0].id)
+  }, [contas, contaId, ultimaContaId])
+
+  const conta = contas.find((c) => c.id === contaId)
+  const categoriasDoTipo = useMemo(
+    () => categoriasPorUso(categorias, transacoes, tipo, ehOutros),
+    [categorias, transacoes, tipo]
+  )
+
+  // Gasto de hoje (ou passado) numa conta comum normalmente já foi pago.
+  // Data futura ou cartão de crédito (que só se paga na fatura) ficam em aberto.
+  const pagoAuto = !ehCartao(conta) && data <= hojeISO()
+  const pago = pagoManual ?? pagoAuto
+  const labels =
+    tipo === 'receita'
+      ? { feito: 'Já recebi', aberto: 'Vou receber' }
+      : { feito: 'Já paguei', aberto: 'Vou pagar' }
+
+  function voltar() {
+    // Abriu direto pela URL (sem histórico no app): vai pro início.
+    if (location.key === 'default') navigate('/')
+    else navigate(-1)
+  }
 
   async function handleExcluir(modo = 'este') {
     await excluirTransacao(transacaoEditando.id, modo)
@@ -46,14 +87,17 @@ export default function NovaTransacao() {
     }
   }
 
-  function montarPayloadEdicao() {
+  // Sem categoria escolhida, a transação vai pra "Outros" (nada fica de fora
+  // dos totais por categoria).
+  async function montarPayload() {
     return {
       tipo,
       valor: currencyDisplayToNumber(valor),
       conta_id: contaId,
-      categoria_id: categoriaId || null,
+      categoria_id: categoriaId || (await categoriaOutros(tipo)),
       data,
       anotacao,
+      status: pago ? statusConsolidado(tipo) : 'pendente',
     }
   }
 
@@ -66,36 +110,33 @@ export default function NovaTransacao() {
         return
       }
       setSalvando(true)
-      await updateTransacao(transacaoEditando.id, montarPayloadEdicao())
+      await updateTransacao(transacaoEditando.id, await montarPayload())
       navigate('/transacoes')
       return
     }
 
     setSalvando(true)
+    setUltimaContaId(contaId)
     await addTransacao({
-      tipo,
-      valor: currencyDisplayToNumber(valor),
-      conta_id: contaId,
-      categoria_id: categoriaId || null,
-      data,
-      anotacao,
+      ...(await montarPayload()),
       repetir: repetirAberto ? repetirTipo : null,
       numeroParcelas: repetirTipo === 'parcelada' ? Number(numeroParcelas) : undefined,
     })
-    navigate('/transacoes')
+    voltar()
   }
 
   async function handleConfirmarEdicao(modo) {
     setConfirmandoEdicao(false)
     setSalvando(true)
-    await updateTransacao(transacaoEditando.id, montarPayloadEdicao(), modo)
+    await updateTransacao(transacaoEditando.id, await montarPayload(), modo)
     navigate('/transacoes')
   }
+
 
   return (
     <div className="max-w-md lg:max-w-xl mx-auto px-4 pt-4 pb-56 lg:px-9 lg:pt-7 lg:pb-10">
       <div className="flex items-center justify-between mb-4">
-        <button onClick={() => navigate(-1)} className="text-text-secondary">
+        <button onClick={voltar} className="text-text-secondary">
           <IconX size={18} />
         </button>
         <span className="text-sm font-medium">{transacaoEditando ? 'Editar transação' : 'Nova transação'}</span>
@@ -139,29 +180,55 @@ export default function NovaTransacao() {
           onChange={(e) => setValor(digitsToCurrencyDisplay(e.target.value))}
           placeholder="0,00"
           inputMode="numeric"
+          autoFocus={!transacaoEditando}
           className="bg-transparent text-center text-4xl font-medium w-full outline-none placeholder:text-text-muted"
         />
       </div>
 
-      <Field label="Conta">
-        <PickerField
-          placeholder="Selecionar conta"
-          options={contas}
-          value={contaId}
-          onChange={setContaId}
-        />
-        <IconButton onClick={() => setModalConta(true)} />
-      </Field>
+      <Secao label="Categoria" dica={!categoriaId ? 'Se não escolher, vai para Outros' : null}>
+        <div className="flex flex-wrap gap-2">
+          {categoriasDoTipo.map((c) => (
+            <Chip key={c.id} item={c} ativo={c.id === categoriaId} onClick={() => setCategoriaId(c.id === categoriaId ? '' : c.id)} />
+          ))}
+          <ChipNovo onClick={() => setModalCategoria(true)} />
+        </div>
+      </Secao>
 
-      <Field label="Categoria">
-        <PickerField
-          placeholder="Selecionar categoria"
-          options={categoriasFiltradas}
-          value={categoriaId}
-          onChange={setCategoriaId}
-        />
-        <IconButton onClick={() => setModalCategoria(true)} />
-      </Field>
+      <Secao label="Conta">
+        <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1">
+          {contas.map((c) => (
+            <Chip key={c.id} item={c} ativo={c.id === contaId} onClick={() => setContaId(c.id)} />
+          ))}
+          <ChipNovo onClick={() => setModalConta(true)} />
+        </div>
+      </Secao>
+
+      <Secao label="Situação">
+        <div className="flex gap-1.5 bg-bg-raised rounded-full p-1">
+          {[true, false].map((opcao) => (
+            <button
+              key={String(opcao)}
+              onClick={() => setPagoManual(opcao)}
+              className="flex-1 flex items-center justify-center gap-1.5 text-xs py-2 rounded-full"
+              style={
+                pago === opcao
+                  ? opcao
+                    ? { background: '#1e2e24', color: '#7fd88f', fontWeight: 500 }
+                    : { background: '#333331', color: '#f0f0ee', fontWeight: 500 }
+                  : { color: '#8a8a87' }
+              }
+            >
+              {opcao ? <IconCheck size={14} /> : <IconClock size={14} />}
+              {opcao ? labels.feito : labels.aberto}
+            </button>
+          ))}
+        </div>
+        {ehCartao(conta) && tipo === 'despesa' && (
+          <p className="text-[10px] text-text-muted mt-1.5">
+            No cartão, a compra fica em aberto e usa o limite até você pagar a fatura.
+          </p>
+        )}
+      </Secao>
 
       <div className="mb-3">
         <p className="text-[11px] text-text-muted mb-1.5">Data</p>
@@ -322,19 +389,45 @@ export default function NovaTransacao() {
   )
 }
 
-function Field({ label, children }) {
+function Secao({ label, dica, children }) {
   return (
-    <div className="mb-3">
-      <p className="text-[11px] text-text-muted mb-1.5">{label}</p>
-      <div className="flex gap-2">{children}</div>
+    <div className="mb-4">
+      <div className="flex items-baseline justify-between mb-1.5">
+        <p className="text-[11px] text-text-muted">{label}</p>
+        {dica && <p className="text-[10px] text-text-muted">{dica}</p>}
+      </div>
+      {children}
     </div>
   )
 }
 
-function IconButton({ onClick }) {
+// Botão tocável de conta/categoria (ícone + nome): escolher é um toque só.
+function Chip({ item, ativo, onClick }) {
   return (
-    <button onClick={onClick} className="bg-bg-card rounded-lg w-11 flex items-center justify-center text-text-secondary">
-      <IconPlus size={16} />
+    <button
+      onClick={onClick}
+      className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs whitespace-nowrap flex-shrink-0"
+      style={
+        ativo
+          ? { background: 'var(--accent-bg)', color: 'var(--accent-color)', boxShadow: 'inset 0 0 0 1px var(--accent-color)' }
+          : { background: '#141414', color: '#e5e5e3' }
+      }
+    >
+      {item.icone && <i className={`ti ${item.icone}`} style={{ fontSize: 14, color: ativo ? 'var(--accent-color)' : item.cor || '#8a8a87' }} />}
+      {item.nome}
+    </button>
+  )
+}
+
+function ChipNovo({ onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label="Criar novo"
+      className="flex items-center justify-center w-9 h-[34px] rounded-full text-text-secondary flex-shrink-0"
+      style={{ background: '#141414' }}
+    >
+      <IconPlus size={14} />
     </button>
   )
 }

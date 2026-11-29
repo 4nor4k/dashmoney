@@ -3,9 +3,21 @@ import { useNavigate } from 'react-router-dom'
 import { IconChevronLeft, IconChevronRight, IconAdjustments, IconArrowDown, IconArrowUp, IconCheck, IconArrowBackUp, IconEdit, IconTrash, IconRepeat, IconPlus } from '@tabler/icons-react'
 import { useData } from '../context/DataContext'
 import { formatBRL } from '../lib/format'
+import { hojeISO, mesAtual, somarMeses, nomeDoMes } from '../lib/datas'
+import { statusReal, doMes, totaisDoMes, somar } from '../lib/financas'
+import { useStoredState, memoria } from '../lib/useStoredState'
 import SwipeableRow from '../components/SwipeableRow'
 import Overlay from '../components/Overlay'
 import PickerField from '../components/PickerField'
+
+const FILTROS_INICIAIS = {
+  tipo: 'despesa',
+  contaId: '',
+  categoriaId: '',
+  statusFiltro: '',
+  mesRef: mesAtual(),
+  ordenacao: 'categoria',
+}
 
 export default function Transacoes() {
   const navigate = useNavigate()
@@ -17,20 +29,21 @@ export default function Transacoes() {
     desfazerConsolidacao,
     garantirRecorrenciasFixasAte,
     excluirTransacao,
-    filtrosTransacoes,
-    setFiltrosTransacoes,
   } = useData()
+  // Em memória: os filtros sobrevivem ao ir editar uma transação e voltar,
+  // mas recomeçam do mês atual quando o app é reaberto.
+  const [filtrosTransacoes, setFiltrosTransacoes] = useStoredState('transacoes:filtros', FILTROS_INICIAIS, memoria)
   const { tipo: filtroTipo, contaId: filtroContaId, categoriaId: filtroCategoriaId, statusFiltro, mesRef, ordenacao } = filtrosTransacoes
   const [excluindo, setExcluindo] = useState(null)
   const [modalFiltros, setModalFiltros] = useState(false)
   const [sortState, setSortState] = useState({ col: null, dir: 1 })
+  const hoje = hojeISO()
 
-  // Navegar pra um mês distante (ex: vários anos à frente) pode passar do
-  // buffer de ocorrências pré-geradas das despesas/receitas fixas -- isso
-  // garante que elas sejam estendidas na hora até cobrir o mês visualizado.
+  // Um mês distante pode passar do buffer de ocorrências pré-geradas das
+  // despesas/receitas fixas -- garante que elas apareçam mesmo assim.
   useEffect(() => {
     garantirRecorrenciasFixasAte(mesRef)
-  }, [mesRef])
+  }, [mesRef, garantirRecorrenciasFixasAte])
 
   function handleSort(col) {
     setSortState((prev) => {
@@ -59,24 +72,22 @@ export default function Transacoes() {
   const filtrosAtivos = !!filtroContaId || !!filtroCategoriaId || !!statusFiltro
 
   function mudarMes(delta) {
-    const [ano, mes] = mesRef.split('-').map(Number)
-    const d = new Date(ano, mes - 1 + delta, 1)
-    setFiltrosTransacoes((f) => ({ ...f, mesRef: d.toISOString().slice(0, 7) }))
+    setFiltrosTransacoes((f) => ({ ...f, mesRef: somarMeses(f.mesRef, delta) }))
   }
 
-  // Status "de verdade" da transação -- pendente vira "vencido" se a data já passou.
-  function getStatusLabel(t) {
-    const vencido = t.status === 'pendente' && t.data < new Date().toISOString().slice(0, 10)
-    return t.status === 'pendente' ? (vencido ? 'vencido' : 'pendente') : t.status
-  }
-
-  const filtradas = useMemo(() => {
-    let lista = transacoes.filter((t) => t.data.slice(0, 7) === mesRef && t.tipo === filtroTipo)
+  // Transações do mês com os filtros de conta/categoria (sem filtrar tipo).
+  const doMesFiltradas = useMemo(() => {
+    let lista = doMes(transacoes, mesRef)
     if (filtroContaId) lista = lista.filter((t) => t.conta_id === filtroContaId)
     if (filtroCategoriaId) lista = lista.filter((t) => t.categoria_id === filtroCategoriaId)
+    return lista
+  }, [transacoes, mesRef, filtroContaId, filtroCategoriaId])
+
+  const filtradas = useMemo(() => {
+    let lista = doMesFiltradas.filter((t) => t.tipo === filtroTipo)
     if (statusFiltro) {
       lista = lista.filter((t) => {
-        const label = getStatusLabel(t)
+        const label = statusReal(t, hoje)
         if (statusFiltro === 'pago') return label === 'pago' || label === 'recebido'
         return label === statusFiltro
       })
@@ -91,35 +102,21 @@ export default function Transacoes() {
       return a.data.localeCompare(b.data)
     })
     return lista
-  }, [transacoes, filtroTipo, filtroContaId, filtroCategoriaId, statusFiltro, mesRef, ordenacao, categorias])
+  }, [doMesFiltradas, filtroTipo, statusFiltro, hoje, ordenacao, categorias])
 
-  // Resumo com base na mesma lista que aparece na tela -- então reflete
-  // automaticamente o mês, o tipo (despesa ou receita) e os demais filtros
-  // ativos (conta, categoria). Sem "todas" misturando tipo, o total bate
-  // sempre com o que está listado.
-  const totalTipo = filtradas.reduce((a, t) => a + (Number(t.valor) || 0), 0)
-  const totalPago = filtradas
-    .filter((t) => t.status === 'pago' || t.status === 'recebido')
-    .reduce((a, t) => a + (Number(t.valor) || 0), 0)
-  const totalPendente = filtradas
-    .filter((t) => t.status === 'pendente')
-    .reduce((a, t) => a + (Number(t.valor) || 0), 0)
+  // Resumo com base na mesma lista que aparece na tela, então o total bate
+  // sempre com o que está listado (mês, tipo e filtros ativos).
+  const totalTipo = somar(filtradas)
+  const totalPago = somar(filtradas.filter((t) => t.status !== 'pendente'))
+  const totalPendente = somar(filtradas.filter((t) => t.status === 'pendente'))
 
-  // Saldo do mês -- receitas menos despesas do mês inteiro (respeita filtros
-  // de conta/categoria, mas soma os dois tipos, não só o tipo selecionado na aba)
-  const saldoMes = useMemo(() => {
-    let lista = transacoes.filter((t) => t.data.slice(0, 7) === mesRef)
-    if (filtroContaId) lista = lista.filter((t) => t.conta_id === filtroContaId)
-    if (filtroCategoriaId) lista = lista.filter((t) => t.categoria_id === filtroCategoriaId)
-    const receitas = lista.filter((t) => t.tipo === 'receita').reduce((a, t) => a + (Number(t.valor) || 0), 0)
-    const despesas = lista.filter((t) => t.tipo === 'despesa').reduce((a, t) => a + (Number(t.valor) || 0), 0)
-    return receitas - despesas
-  }, [transacoes, mesRef, filtroContaId, filtroCategoriaId])
+  // Saldo do mês: receitas - despesas (respeita conta/categoria, soma os dois tipos)
+  const saldoMes = totaisDoMes(doMesFiltradas, mesRef).saldo
   const corTipo = filtroTipo === 'receita' ? '#7fd88f' : '#e2716f'
   const labelTipo = filtroTipo === 'receita' ? 'Receitas' : 'Despesas'
   const labelPago = filtroTipo === 'receita' ? 'Recebido' : 'Pago'
 
-  const [nomeMes, ano] = new Date(mesRef + '-02').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).split(' de ')
+  const { mes: nomeMes, ano } = nomeDoMes(mesRef)
 
   function handleExcluir(t) {
     if (t.recorrencia_id) {
@@ -137,8 +134,8 @@ export default function Transacoes() {
   const linhas = filtradas.map((t) => {
     const cat = categorias.find((c) => c.id === t.categoria_id)
     const conta = contas.find((c) => c.id === t.conta_id)
-    const vencido = t.status === 'pendente' && t.data < new Date().toISOString().slice(0, 10)
-    const statusLabel = t.status === 'pendente' ? (vencido ? 'vencido' : 'pendente') : t.status
+    const statusLabel = statusReal(t, hoje)
+    const vencido = statusLabel === 'vencido'
     const statusColor =
       t.status === 'pago' || t.status === 'recebido'
         ? { bg: '#1e2e24', text: '#7fd88f' }

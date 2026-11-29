@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { IconHome, IconDeviceGamepad2, IconPlus, IconCalculator, IconNotes } from '@tabler/icons-react'
+import { IconHome, IconArrowsExchange, IconPlus, IconCalculator, IconCreditCard } from '@tabler/icons-react'
 
 const linkClass = ({ isActive }) =>
   `flex items-center justify-center ${isActive ? 'text-text-primary' : 'text-text-muted'}`
@@ -13,15 +13,15 @@ export default function BottomNav() {
         <NavLink to="/" end className={linkClass}>
           <IconHome size={20} stroke={1.75} />
         </NavLink>
-        <NavLink to="/minigame" className={linkClass}>
-          <IconDeviceGamepad2 size={20} stroke={1.75} />
+        <NavLink to="/transacoes" end className={linkClass}>
+          <IconArrowsExchange size={20} stroke={1.75} />
         </NavLink>
         <span className="w-5" />
         <NavLink to="/calculadora" className={linkClass}>
           <IconCalculator size={20} stroke={1.75} />
         </NavLink>
-        <NavLink to="/notas" className={linkClass}>
-          <IconNotes size={20} stroke={1.75} />
+        <NavLink to="/contas" className={linkClass}>
+          <IconCreditCard size={20} stroke={1.75} />
         </NavLink>
       </nav>
       <button

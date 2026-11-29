@@ -21,14 +21,6 @@
   --card-tone-3: #171512;
 }
 
-/* Perfil Empresa troca o accent inteiro do app para verde neon.
-   O valor real (nome/cor de cada perfil) vive no banco -- isso aqui
-   é só o mecanismo de troca de tema via classe no <html>. */
-html.theme-empresa {
-  --accent-color: #4fce7a;
-  --accent-bg: #17301f;
-}
-
 html, body, #root {
   height: 100%;
 }

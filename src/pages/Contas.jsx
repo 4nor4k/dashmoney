@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IconChevronLeft, IconPlus, IconEdit, IconGripVertical, IconTrash } from '@tabler/icons-react'
 import { useData } from '../context/DataContext'
 import { formatBRL, digitsToCurrencyDisplay, currencyDisplayToNumber, numberToCurrencyDisplay } from '../lib/format'
 import { COR_PADRAO } from '../lib/colors'
+import { resumoContas, ehCartao } from '../lib/financas'
 import ColorPicker from '../components/ColorPicker'
+import CampoTexto from '../components/CampoTexto'
 
 const ICONES = [
   'ti-building-bank', 'ti-pig-money', 'ti-credit-card', 'ti-cash', 'ti-wallet', 'ti-coin',
@@ -18,17 +20,11 @@ export default function Contas() {
   const [editandoId, setEditandoId] = useState(null)
   const [form, setForm] = useState({ nome: '', tipo: 'comum', limite: '', icone: ICONES[0], cor: COR_PADRAO })
 
+  const resumo = useMemo(() => resumoContas(contas, transacoes), [contas, transacoes])
+
   function saldoConta(conta) {
-    const soma = transacoes
-      .filter((t) => t.conta_id === conta.id && t.status !== 'pendente')
-      .reduce((acc, t) => acc + (t.tipo === 'receita' ? Number(t.valor) || 0 : -(Number(t.valor) || 0)), 0)
-    if (conta.tipo === 'cartao_credito') {
-      const usado = transacoes
-        .filter((t) => t.conta_id === conta.id && t.status === 'pendente' && t.tipo === 'despesa')
-        .reduce((acc, t) => acc + (Number(t.valor) || 0), 0)
-      return `${formatBRL((conta.limite || 0) - usado)} disponível`
-    }
-    return formatBRL(soma)
+    const r = resumo[conta.id]
+    return ehCartao(conta) ? `${formatBRL(r?.disponivel)} disponível` : formatBRL(r?.saldo)
   }
 
   function contarTransacoes(contaId) {
@@ -264,9 +260,9 @@ function ContaItem({ conta: c, editando, onToggleEditar, onUpdate, onDelete, sal
       {editando && (
         <div className="px-3 pb-3">
           <p className="text-[11px] text-text-muted mb-1.5">Nome</p>
-          <input
-            value={c.nome}
-            onChange={(e) => onUpdate(c.id, { nome: e.target.value })}
+          <CampoTexto
+            valor={c.nome}
+            onSalvar={(nome) => onUpdate(c.id, { nome })}
             className="w-full bg-bg-raised rounded-lg px-3 py-2.5 text-sm outline-none mb-3"
           />
           {c.tipo === 'cartao_credito' && (

@@ -1,5 +1,5 @@
 import { IconTrash, IconBackspace, IconX } from '@tabler/icons-react'
-import { useData } from '../context/DataContext'
+import { useStoredState } from '../lib/useStoredState'
 
 const KEYS = [
   ['(', ')', '%', 'back'],
@@ -26,9 +26,8 @@ function safeEval(str) {
 }
 
 export default function Calculadora() {
-  // O estado vive no contexto global (DataContext), não aqui na página --
-  // por isso o cálculo continua na tela mesmo trocando de rota.
-  const { calcExpr: expr, setCalcExpr: setExpr } = useData()
+  // Fica salvo na sessão, então o cálculo continua ao trocar de tela.
+  const [expr, setExpr] = useStoredState('financeiro:calculadora', '', sessionStorage)
 
   const result = safeEval(expr)
 

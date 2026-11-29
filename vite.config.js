@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: 'Financeiro',
         short_name: 'Financeiro',
-        description: 'Controle financeiro pessoal e da empresa, no mesmo lugar',
+        description: 'Controle financeiro pessoal',
         theme_color: '#0a0a0a',
         background_color: '#0a0a0a',
         display: 'standalone',

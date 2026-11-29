@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IconChevronLeft, IconPlus, IconEdit, IconTrash } from '@tabler/icons-react'
 import { useData } from '../context/DataContext'
+import { usePreferencias } from '../context/PreferenciasContext'
 import { COR_PADRAO } from '../lib/colors'
 import ColorPicker from '../components/ColorPicker'
+import CampoTexto from '../components/CampoTexto'
+import { formatBRL, digitsToCurrencyDisplay, currencyDisplayToNumber, numberToCurrencyDisplay } from '../lib/format'
 
 const ICONES = [
   'ti-home', 'ti-car', 'ti-shopping-cart', 'ti-device-laptop', 'ti-tools', 'ti-heart', 'ti-plane', 'ti-school', 'ti-paw', 'ti-gift', 'ti-cash', 'ti-dots',
@@ -13,6 +16,7 @@ const ICONES = [
 export default function Categorias() {
   const navigate = useNavigate()
   const { categorias, addCategoria, updateCategoria, deleteCategoria } = useData()
+  const { limitesAtivos } = usePreferencias()
   const [tipo, setTipo] = useState('despesa')
   const [criando, setCriando] = useState(false)
   const [nome, setNome] = useState('')
@@ -30,7 +34,7 @@ export default function Categorias() {
   }
 
   async function handleExcluir(id) {
-    if (confirm('Excluir essa categoria? Transações que já usam ela continuam existindo.')) {
+    if (confirm('Excluir essa categoria? As transações dela passam para "Outros".')) {
       await deleteCategoria(id)
       setEditandoId(null)
     }
@@ -102,7 +106,12 @@ export default function Categorias() {
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#1a1a1a' }}>
                   <i className={`ti ${c.icone}`} style={{ fontSize: 15, color: c.cor }} />
                 </div>
-                <span className="text-sm">{c.nome}</span>
+                <div>
+                  <span className="text-sm block">{c.nome}</span>
+                  {limitesAtivos && Number(c.limite_mensal) > 0 && (
+                    <span className="text-[11px] text-text-muted">Limite: {formatBRL(Number(c.limite_mensal))}/mês</span>
+                  )}
+                </div>
               </div>
               <button onClick={() => setEditandoId(editandoId === c.id ? null : c.id)} className="text-text-muted">
                 <IconEdit size={15} />
@@ -111,11 +120,17 @@ export default function Categorias() {
 
             {editandoId === c.id && (
               <div className="px-3 pb-3">
-                <input
-                  value={c.nome}
-                  onChange={(e) => updateCategoria(c.id, { nome: e.target.value })}
+                <CampoTexto
+                  valor={c.nome}
+                  onSalvar={(nome) => updateCategoria(c.id, { nome })}
                   className="w-full bg-bg-raised rounded-lg px-3 py-2.5 text-sm outline-none mb-3"
                 />
+                {limitesAtivos && c.tipo === 'despesa' && (
+                  <LimiteMensal
+                    valor={c.limite_mensal}
+                    onSalvar={(limite_mensal) => updateCategoria(c.id, { limite_mensal })}
+                  />
+                )}
                 <p className="text-[11px] text-text-muted mb-1.5">Ícone</p>
                 <div className="grid grid-cols-6 gap-2 mb-3">
                   {ICONES.map((ic) => (
@@ -148,5 +163,36 @@ export default function Categorias() {
         )}
       </div>
     </div>
+  )
+}
+
+// Quanto você quer gastar no máximo nessa categoria por mês. Aparece como
+// barra de progresso na Visão geral. Vazio = sem limite.
+function LimiteMensal({ valor, onSalvar }) {
+  const [texto, setTexto] = useState(Number(valor) > 0 ? numberToCurrencyDisplay(valor) : '')
+  const novo = currencyDisplayToNumber(texto) || null
+  const mudou = novo !== (Number(valor) > 0 ? Number(valor) : null)
+
+  return (
+    <>
+      <p className="text-[11px] text-text-muted mb-1.5">Limite mensal (opcional)</p>
+      <div className="flex gap-2 mb-3">
+        <input
+          value={texto}
+          onChange={(e) => setTexto(digitsToCurrencyDisplay(e.target.value))}
+          placeholder="Sem limite"
+          inputMode="numeric"
+          className="flex-1 bg-bg-raised rounded-lg px-3 py-2.5 text-sm outline-none placeholder:text-text-muted"
+        />
+        <button
+          onClick={() => onSalvar(novo)}
+          disabled={!mudou}
+          className="px-4 rounded-lg text-xs font-medium"
+          style={{ background: 'var(--accent-bg)', color: 'var(--accent-color)', opacity: mudou ? 1 : 0.4 }}
+        >
+          Salvar
+        </button>
+      </div>
+    </>
   )
 }

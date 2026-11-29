@@ -13,27 +13,14 @@ import Contas from './pages/Contas'
 import Categorias from './pages/Categorias'
 import Calculadora from './pages/Calculadora'
 import CalculadoraJuros from './pages/CalculadoraJuros'
-import Objetivos from './pages/Objetivos'
-import Watchlist from './pages/Watchlist'
-import Notas from './pages/Notas'
-import Wishlist from './pages/Wishlist'
-import Minigame from './pages/Minigame'
 
 export default function App() {
   const { isAuthenticated, loading } = useAuth()
   const [desbloqueado, setDesbloqueado] = useState(() => !biometriaAtiva())
 
-  if (loading) {
-    return <div className="min-h-screen bg-bg-base" />
-  }
-
-  if (!isAuthenticated) {
-    return <Login />
-  }
-
-  if (!desbloqueado) {
-    return <LockScreen onUnlock={() => setDesbloqueado(true)} />
-  }
+  if (loading) return <div className="min-h-screen bg-bg-base" />
+  if (!isAuthenticated) return <Login />
+  if (!desbloqueado) return <LockScreen onUnlock={() => setDesbloqueado(true)} />
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary lg:flex">
@@ -45,13 +32,8 @@ export default function App() {
           <Route path="/transacoes/nova" element={<NovaTransacao />} />
           <Route path="/contas" element={<Contas />} />
           <Route path="/categorias" element={<Categorias />} />
-          <Route path="/juros-compostos" element={<CalculadoraJuros />} />
-          <Route path="/objetivos" element={<Objetivos />} />
-          <Route path="/cotacoes" element={<Watchlist />} />
           <Route path="/calculadora" element={<Calculadora />} />
-          <Route path="/notas" element={<Notas />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/minigame" element={<Minigame />} />
+          <Route path="/juros-compostos" element={<CalculadoraJuros />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
