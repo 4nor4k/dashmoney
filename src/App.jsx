@@ -6,6 +6,7 @@ import BottomNav from './components/BottomNav'
 import Sidebar from './components/Sidebar'
 import LockScreen from './components/LockScreen'
 import Login from './pages/Login'
+import NovaSenha from './pages/NovaSenha'
 import Dashboard from './pages/Dashboard'
 import NovaTransacao from './pages/NovaTransacao'
 import Transacoes from './pages/Transacoes'
@@ -15,10 +16,11 @@ import Calculadora from './pages/Calculadora'
 import CalculadoraJuros from './pages/CalculadoraJuros'
 
 export default function App() {
-  const { isAuthenticated, loading } = useAuth()
+  const { isAuthenticated, loading, recuperandoSenha } = useAuth()
   const [desbloqueado, setDesbloqueado] = useState(() => !biometriaAtiva())
 
   if (loading) return <div className="min-h-screen bg-bg-base" />
+  if (recuperandoSenha) return <NovaSenha />
   if (!isAuthenticated) return <Login />
   if (!desbloqueado) return <LockScreen onUnlock={() => setDesbloqueado(true)} />
 

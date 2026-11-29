@@ -1,5 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
+// O link de "esqueci minha senha" abre o app com type=recovery na URL. O
+// Supabase limpa a URL logo ao iniciar, então guardamos isso antes.
+export const abertoPorLinkDeRecuperacao =
+  typeof window !== 'undefined' && /type=recovery/.test(window.location.hash + window.location.search)
+
 // Essas duas variáveis vêm do .env (local) ou das variáveis de ambiente
 // configuradas na Vercel. Nunca colocamos os valores direto aqui no código.
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL

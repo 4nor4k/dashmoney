@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabaseClient'
+import { supabase, abertoPorLinkDeRecuperacao } from '../lib/supabaseClient'
 
 const AuthContext = createContext(null)
 
@@ -9,6 +9,14 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [isDemo, setIsDemo] = useState(() => localStorage.getItem(DEMO_KEY) === '1')
   const [loading, setLoading] = useState(true)
+  // Entrou pelo link do e-mail de "esqueci minha senha": mostra a tela de nova senha.
+  const [recuperandoSenha, setRecuperandoSenha] = useState(abertoPorLinkDeRecuperacao)
+
+  async function definirNovaSenha(password) {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (!error) setRecuperandoSenha(false)
+    return error
+  }
 
   useEffect(() => {
     supabase.auth.getSession()
@@ -19,8 +27,9 @@ export function AuthProvider({ children }) {
       .catch(() => {
         setLoading(false)
       })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
+      if (event === 'PASSWORD_RECOVERY') setRecuperandoSenha(true)
     })
     return () => listener.subscription.unsubscribe()
   }, [])
@@ -42,6 +51,8 @@ export function AuthProvider({ children }) {
     isDemo,
     isAuthenticated: !!session || isDemo,
     loading,
+    recuperandoSenha: recuperandoSenha && !!session,
+    definirNovaSenha,
     enterDemo,
     signOut,
   }
