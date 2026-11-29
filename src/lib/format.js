@@ -1,5 +1,10 @@
 export function formatBRL(v) {
-  return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  // Arredonda pros centavos antes de formatar: somas com centavos podem dar
+  // algo como -0.0000001, que apareceria como "-R$ 0,00". O "|| 0" também
+  // transforma o -0 em 0.
+  const n = Number(v) || 0
+  const centavos = (Math.sign(n) * Math.round(Math.abs(n) * 100)) / 100 || 0
+  return centavos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
 // Campo de valor "estilo POS": você digita só os números e os últimos dois
