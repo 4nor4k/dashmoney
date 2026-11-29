@@ -1,46 +1,49 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------
-   Tema "HUD": fundo escuro (não cansa a vista) + cores vibrantes de
-   HUD de jogo -- verde dinheiro, rosa neon, ciano, laranja pôr do sol.
+   Tema "Vice City ao entardecer": fundo escuro (não cansa a vista) com a
+   paleta suave do GTA VI -- lavanda, rosa empoeirado e pêssego. Cores em
+   tons pastel, sem neon saturado nem brilho; cada uma tem um papel só.
    ------------------------------------------------------------------ */
 
 :root {
   /* Destaque do app (botões principais, item ativo) */
-  --accent-color: #ff4fa3;
-  --accent-bg: color-mix(in srgb, #ff4fa3 15%, transparent);
-  --on-accent: #16081a;
+  --accent-color: #ec8cb8;
+  --accent-bg: color-mix(in srgb, #ec8cb8 14%, transparent);
+  --on-accent: #1a1020;
 
-  /* Gradiente de pôr do sol, usado com moderação (FAB, card de conta) */
-  --sunset: linear-gradient(120deg, #ff4fa3 0%, #ff7a59 55%, #ffb547 100%);
+  /* Céu do entardecer (lavanda > rosa > pêssego). Usado em 1 lugar por tela. */
+  --sunset: linear-gradient(120deg, #8a7fd3 0%, #e48ab5 55%, #f2b08a 100%);
 
-  --seg-active: #2c2340;
-  --bg-hi: #261e36;
+  --seg-active: #28223a;
+  --bg-hi: #231e30;
 }
 
 @theme {
-  --color-bg-base: #0b0912;
-  --color-bg-card: #15111f;
-  --color-bg-raised: #1e1830;
-  --color-line: #2a2240;
-  --color-text-primary: #f4f0ff;
-  --color-text-secondary: #a79ec0;
-  --color-text-muted: #6c6387;
+  --color-bg-base: #0d0b12;
+  --color-bg-card: #15121c;
+  --color-bg-raised: #1d1926;
+  --color-line: #26212f;
+  --color-text-primary: #ece8f3;
+  --color-text-secondary: #a49db6;
+  --color-text-muted: #847d97;
   --color-accent: var(--accent-color);
 
-  --color-hud-green: #4cf08f;
-  --color-hud-pink: #ff4fa3;
-  --color-hud-cyan: #5cd6ff;
-  --color-hud-orange: #ff9a47;
-  --color-hud-yellow: #ffd447;
-  --color-hud-red: #ff5470;
-  --color-hud-blue: #3b8cff;
+  /* Papéis: verde = dinheiro/entradas, rosa = saídas/destaque, lavanda =
+     datas e navegação, pêssego = pendente, coral = vencido/erro. */
+  --color-hud-green: #7dd9a7;
+  --color-hud-pink: #ec8cb8;
+  --color-hud-lilac: #a99cf0;
+  --color-hud-peach: #f2b08a;
+  --color-hud-yellow: #eed58f;
+  --color-hud-red: #ef7a86;
+  --color-hud-blue: #8b9cf2;
 
-  --color-hud-green-dim: color-mix(in srgb, #4cf08f 13%, transparent);
-  --color-hud-red-dim: color-mix(in srgb, #ff5470 14%, transparent);
-  --color-hud-orange-dim: color-mix(in srgb, #ff9a47 14%, transparent);
-  --color-hud-yellow-dim: color-mix(in srgb, #ffd447 13%, transparent);
-  --color-hud-cyan-dim: color-mix(in srgb, #5cd6ff 13%, transparent);
+  --color-hud-green-dim: color-mix(in srgb, #7dd9a7 12%, transparent);
+  --color-hud-red-dim: color-mix(in srgb, #ef7a86 12%, transparent);
+  --color-hud-peach-dim: color-mix(in srgb, #f2b08a 12%, transparent);
+  --color-hud-yellow-dim: color-mix(in srgb, #eed58f 12%, transparent);
+  --color-hud-lilac-dim: color-mix(in srgb, #a99cf0 12%, transparent);
 
   --font-hud: 'Anton', 'Impact', sans-serif;
   --font-cond: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
@@ -49,8 +52,8 @@
 
 /* Tons secundários usados na pilha de cards (efeito de profundidade) */
 :root {
-  --card-tone-2: #221a33;
-  --card-tone-3: #1a1428;
+  --card-tone-2: #211c2d;
+  --card-tone-3: #1a1624;
 }
 
 html, body, #root {
@@ -59,10 +62,8 @@ html, body, #root {
 
 body {
   background-color: var(--color-bg-base);
-  /* Brilho de pôr do sol bem sutil no topo -- dá o clima sem pesar */
-  background-image:
-    radial-gradient(120% 55% at 85% -10%, rgba(255, 79, 163, 0.13), transparent 60%),
-    radial-gradient(90% 45% at 0% -5%, rgba(255, 154, 71, 0.08), transparent 60%);
+  /* Luz de entardecer quase imperceptível no topo */
+  background-image: radial-gradient(110% 50% at 80% -10%, rgba(138, 127, 211, 0.09), transparent 60%);
   background-attachment: fixed;
   color: var(--color-text-primary);
   font-family: var(--font-sans);
@@ -73,44 +74,37 @@ body {
 /* Em @layer components pra que as utilidades do Tailwind (text-[22px],
    text-text-muted, focus:border-accent...) consigam sobrescrever. */
 @layer components {
-  /* ---------- Tipografia HUD ---------- */
+  /* ---------- Tipografia ---------- */
 
-  /* Número grande de HUD: contorno escuro + sombra dura, como o dinheiro e o
-     relógio do jogo. A cor vem de quem usa (text-hud-green etc). */
+  /* Número de destaque (saldo, totais): condensado e pesado, sem contorno
+     nem brilho. A cor vem de quem usa (text-hud-green etc). */
   .hud-num {
     font-family: var(--font-hud);
     letter-spacing: 0.01em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    -webkit-text-stroke: 0.06em #07050c;
-    paint-order: stroke fill;
-    text-shadow: 0.05em 0.07em 0 rgba(0, 0, 0, 0.85);
   }
 
-  /* Título de tela: grande, caixa alta, condensado */
+  /* Título de tela: caixa alta, condensado */
   .hud-title {
     font-family: var(--font-hud);
-    font-size: 26px;
+    font-size: 24px;
     line-height: 1;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    -webkit-text-stroke: 0.05em #07050c;
-    paint-order: stroke fill;
-    text-shadow: 0.05em 0.07em 0 rgba(0, 0, 0, 0.8);
   }
 
-  /* Rótulo de seção: caixa alta, condensado, espaçado */
+  /* Rótulo de seção: caixa alta discreta */
   .hud-label {
     font-family: var(--font-cond);
     font-weight: 600;
     font-size: 12.5px;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
     color: var(--color-text-secondary);
   }
 
-  /* Valor em lista: condensado e alinhado, mais legível que a fonte HUD em
-     tamanhos pequenos */
+  /* Valor em lista: condensado e alinhado */
   .num {
     font-family: var(--font-cond);
     font-weight: 600;
@@ -120,36 +114,39 @@ body {
 
   /* ---------- Superfícies ---------- */
 
-  /* Card padrão: fundo escuro com borda fina -- leve, sem sombra pesada */
+  /* Card padrão: fundo escuro com borda fina */
   .hud-card {
     background: var(--color-bg-card);
     border: 1px solid var(--color-line);
   }
 
-  /* Botão principal: rosa neon com contorno escuro, como os ícones do HUD */
+  /* Botão principal: rosa suave, sólido, sem contorno nem brilho */
   .btn-hud {
     background: var(--accent-color);
     color: var(--on-accent);
     font-family: var(--font-cond);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    box-shadow: 0 0 0 2px #07050c, 0 4px 0 2px rgba(0, 0, 0, 0.6), 0 0 22px -4px var(--accent-color);
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    letter-spacing: 0.06em;
+    transition: transform 0.1s ease, filter 0.1s ease;
   }
   .btn-hud:active {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 2px #07050c, 0 2px 0 2px rgba(0, 0, 0, 0.6), 0 0 16px -4px var(--accent-color);
+    transform: scale(0.98);
+    filter: brightness(0.95);
   }
   .btn-hud:disabled {
-    filter: saturate(0.4);
-    opacity: 0.5;
+    opacity: 0.45;
   }
+}
 
-  /* Brilho neon reutilizável */
-  .glow-green { text-shadow: 0 0 18px rgba(76, 240, 143, 0.35), 0.05em 0.07em 0 rgba(0, 0, 0, 0.85); }
-  .glow-pink { text-shadow: 0 0 18px rgba(255, 79, 163, 0.4), 0.05em 0.07em 0 rgba(0, 0, 0, 0.85); }
-  .glow-cyan { text-shadow: 0 0 16px rgba(92, 214, 255, 0.4), 0.05em 0.07em 0 rgba(0, 0, 0, 0.85); }
+/* Troca de categoria por deslize: o conteúdo novo entra pelo lado do gesto */
+@keyframes entra-da-direita {
+  from { transform: translateX(28px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes entra-da-esquerda {
+  from { transform: translateX(-28px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 /* Mantida por compatibilidade: as telas que usavam o ruído agora só ganham

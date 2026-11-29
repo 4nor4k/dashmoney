@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  IconMenu2,
   IconEye,
   IconEyeOff,
   IconChevronRight,
@@ -19,14 +18,11 @@ import {
   saldoTotal,
   totaisDoMes,
   despesasPorCategoria,
-  ehCartao,
   doMes,
   limitesDoMes,
   nivelDeAlerta,
 } from '../lib/financas'
 import { useStoredState } from '../lib/useStoredState'
-import AccountStack from '../components/AccountStack'
-import SideMenu from '../components/SideMenu'
 
 export default function Dashboard() {
   const { contas, categorias, transacoes, garantirRecorrenciasFixasAte } = useData()
@@ -34,7 +30,6 @@ export default function Dashboard() {
 
   const [valuesHidden, setValuesHidden] = useStoredState('financeiro:valores-ocultos', true)
   const mask = (value) => (valuesHidden ? '••••' : value)
-  const [menuAberto, setMenuAberto] = useState(false)
   const [mesRef, setMesRef] = useState(mesAtual)
 
   // Um mês distante pode passar do buffer de ocorrências pré-geradas das
@@ -53,14 +48,6 @@ export default function Dashboard() {
   const estrelas = nivelDeAlerta(receitasMes, despesasMes)
   const saldo = saldoTotal(contas, resumo)
 
-  const contasParaStack = contas.map((c) => ({
-    id: c.id,
-    nome: c.nome,
-    icone: c.icone,
-    valorExibido: formatBRL(ehCartao(c) ? resumo[c.id]?.disponivel : resumo[c.id]?.saldo),
-    legenda: ehCartao(c) ? 'disponível' : null,
-  }))
-
   const proximasTransacoes = doMes(transacoes, mesRef)
     .filter((t) => t.tipo === 'despesa' && t.status === 'pendente')
     .sort((a, b) => a.data.localeCompare(b.data))
@@ -68,29 +55,22 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-md lg:max-w-none mx-auto px-4 pt-4 pb-56 lg:px-9 lg:pt-7 lg:pb-10">
-      {/* Topo: mês no estilo "relógio" do HUD */}
-      <div className="flex items-center justify-between mb-6 pt-1">
-        <div className="flex items-center gap-1">
-          <button onClick={() => setMesRef((m) => somarMeses(m, -1))} className="text-text-secondary p-1.5 -ml-1.5" aria-label="Mês anterior">
-            <IconChevronLeft size={20} stroke={2.5} />
-          </button>
-          <span className="hud-num glow-cyan text-hud-cyan text-[26px] uppercase min-w-[150px] text-center">
-            {nomeMes} {anoLabel}
-          </span>
-          <button onClick={() => setMesRef((m) => somarMeses(m, 1))} className="text-text-secondary p-1.5" aria-label="Próximo mês">
-            <IconChevronRight size={20} stroke={2.5} />
-          </button>
-        </div>
-        <button onClick={() => setMenuAberto(true)} className="text-text-secondary lg:hidden" aria-label="Menu">
-          <IconMenu2 size={24} />
+      {/* Topo: mês centralizado */}
+      <div className="flex items-center justify-center gap-1 pt-1">
+        <button onClick={() => setMesRef((m) => somarMeses(m, -1))} className="text-text-secondary p-1.5" aria-label="Mês anterior">
+          <IconChevronLeft size={20} stroke={2.5} />
+        </button>
+        <span className="hud-num text-hud-lilac text-[26px] uppercase min-w-[180px] text-center">
+          {nomeMes} {anoLabel}
+        </span>
+        <button onClick={() => setMesRef((m) => somarMeses(m, 1))} className="text-text-secondary p-1.5" aria-label="Próximo mês">
+          <IconChevronRight size={20} stroke={2.5} />
         </button>
       </div>
 
-      {menuAberto && <SideMenu onClose={() => setMenuAberto(false)} />}
-
-      {/* Primeira vista: saldo, entradas e saídas */}
-      <div className="mb-5">
-        <div className="flex items-center gap-2.5 mb-2">
+      {/* Primeira vista: saldo centralizado, com respiro antes do resto */}
+      <div className="flex flex-col items-center text-center mt-10 mb-12">
+        <div className="flex items-center gap-2.5 mb-2.5">
           <span className="hud-label">Saldo atual</span>
           <button
             onClick={() => setValuesHidden(!valuesHidden)}
@@ -100,9 +80,7 @@ export default function Dashboard() {
             {valuesHidden ? <IconEyeOff size={17} /> : <IconEye size={17} />}
           </button>
         </div>
-        <span
-          className={`hud-num block text-[clamp(44px,14vw,64px)] ${saldo < 0 ? 'text-hud-red glow-pink' : 'text-hud-green glow-green'}`}
-        >
+        <span className="hud-num block text-[clamp(44px,14vw,64px)] text-text-primary">
           {mask(formatBRL(saldo))}
         </span>
         <NivelProcurado estrelas={estrelas} />
@@ -115,10 +93,11 @@ export default function Dashboard() {
 
       <DespesasPorCategoria itens={porCategoria} total={despesasMes} mask={mask} />
 
-      <p className="hud-label mb-2.5 mt-7">Contas</p>
-      <AccountStack contas={contasParaStack} mask={mask} />
-
-      {limitesAtivos && <LimitesDoMes limites={limites} mask={mask} />}
+      {limitesAtivos && (
+        <div className="mt-4">
+          <LimitesDoMes limites={limites} mask={mask} />
+        </div>
+      )}
 
       <div className="flex items-center justify-between mb-2.5 mt-7">
         <p className="hud-label">{mesRef === mesAtual() ? 'Próximas transações' : 'Transações pendentes'}</p>
@@ -147,7 +126,7 @@ export default function Dashboard() {
                   style={
                     vencido
                       ? { background: 'var(--color-hud-red-dim)', color: 'var(--color-hud-red)' }
-                      : { background: 'var(--color-hud-cyan-dim)', color: 'var(--color-hud-cyan)' }
+                      : { background: 'var(--color-hud-lilac-dim)', color: 'var(--color-hud-lilac)' }
                   }
                 >
                   {t.data.slice(8, 10)}/{t.data.slice(5, 7)}
@@ -167,19 +146,16 @@ export default function Dashboard() {
 // passa) da receita. Zero estrelas = tudo tranquilo.
 function NivelProcurado({ estrelas }) {
   return (
-    <div className="flex items-center gap-2.5 mt-3">
+    <div className="flex items-center justify-center gap-2.5 mt-4">
       <div className="flex gap-1" aria-label={`Nível de alerta ${estrelas} de 5`}>
         {[0, 1, 2, 3, 4].map((i) => {
           const acesa = i < estrelas
           return (
             <IconStarFilled
               key={i}
-              size={20}
+              size={18}
               style={{
                 color: acesa ? 'var(--color-hud-blue)' : 'var(--color-bg-raised)',
-                filter: acesa
-                  ? 'drop-shadow(0 0 1.5px #07050c) drop-shadow(0 0 1.5px #07050c) drop-shadow(0 0 6px rgba(59,140,255,0.55))'
-                  : 'drop-shadow(0 0 1px #07050c)',
               }}
             />
           )
@@ -213,9 +189,16 @@ function StatHud({ label, valor, cor, icon: Icon }) {
 
 // Barra única dividida por categoria (maior primeiro). Tocar num pedaço mostra
 // embaixo o nome e o valor dela, com um colchete apontando o pedaço escolhido.
-// Tocar no quadro de baixo passa pra próxima categoria (ajuda nos pedaços finos).
+// Deslizar o card pro lado troca de categoria (esquerda = próxima, direita =
+// anterior); tocar no quadro de baixo também passa pra próxima.
+const LIMIAR_DESLIZE = 45 // px de arrasto pra contar como deslize
+
 function DespesasPorCategoria({ itens, total, mask }) {
   const [selId, setSelId] = useState(null)
+  const [arrasto, setArrasto] = useState(0) // deslocamento do dedo, em px
+  const [entrada, setEntrada] = useState(null) // de que lado a nova categoria entra
+  const gesto = useRef(null)
+  const ignorarClique = useRef(false)
 
   if (itens.length === 0) {
     return (
@@ -240,27 +223,79 @@ function DespesasPorCategoria({ itens, total, mask }) {
   })
   const fatiaSel = fatias[selIdx]
 
+  function selecionar(idx, lado) {
+    setEntrada(lado)
+    setSelId(itens[idx].categoria.id)
+  }
+  // passo +1 = próxima, -1 = anterior (dá a volta nas pontas)
+  function ir(passo) {
+    selecionar((selIdx + passo + itens.length) % itens.length, passo > 0 ? 'direita' : 'esquerda')
+  }
+
+  // Gesto: só vira deslize se o movimento for mais horizontal que vertical,
+  // assim rolar a tela pra baixo continua funcionando.
+  function onPointerDown(e) {
+    ignorarClique.current = false
+    gesto.current = { x: e.clientX, y: e.clientY, dx: 0, horizontal: null }
+  }
+  function onPointerMove(e) {
+    const g = gesto.current
+    if (!g) return
+    const dx = e.clientX - g.x
+    const dy = e.clientY - g.y
+    if (g.horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      g.horizontal = Math.abs(dx) > Math.abs(dy)
+      if (g.horizontal) e.currentTarget.setPointerCapture?.(e.pointerId)
+    }
+    if (g.horizontal) {
+      g.dx = dx
+      setArrasto(dx)
+    }
+  }
+  function onPointerUp() {
+    const g = gesto.current
+    gesto.current = null
+    setArrasto(0)
+    if (!g?.horizontal) return
+    ignorarClique.current = true // o soltar do dedo não vale como toque
+    if (g.dx <= -LIMIAR_DESLIZE) ir(1)
+    else if (g.dx >= LIMIAR_DESLIZE) ir(-1)
+  }
+
   return (
-    <div className="hud-card rounded-2xl p-4">
+    <div
+      className="hud-card rounded-2xl p-4 select-none"
+      style={{ touchAction: 'pan-y' }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onClickCapture={(e) => {
+        if (ignorarClique.current) {
+          e.stopPropagation()
+          ignorarClique.current = false
+        }
+      }}
+    >
       <div className="flex items-baseline justify-between mb-3">
         <p className="hud-label">Despesas por categoria</p>
         <span className="num text-[13px] text-text-muted">{itens.length} categorias</span>
       </div>
 
       {/* A barra */}
-      <div className="flex h-8 rounded-md overflow-hidden" style={{ boxShadow: '0 0 0 2px #07050c' }}>
+      <div className="flex h-7 rounded-lg overflow-hidden">
         {fatias.map((f, i) => (
           <button
             key={f.categoria.id}
-            onClick={() => setSelId(f.categoria.id)}
+            onClick={() => selecionar(i, i > selIdx ? 'direita' : 'esquerda')}
             aria-label={`${f.categoria.nome}: ${Math.round(f.largura)}%`}
             className="h-full flex-shrink-0 transition-opacity"
             style={{
               width: `${f.largura}%`,
               background: f.categoria.cor,
-              opacity: i === selIdx ? 1 : 0.35,
+              opacity: i === selIdx ? 1 : 0.3,
               // divisória escura entre os pedaços, desenhada por dentro pra não deslocar o colchete
-              boxShadow: i < fatias.length - 1 ? 'inset -2px 0 0 #07050c' : 'none',
+              boxShadow: i < fatias.length - 1 ? 'inset -2px 0 0 var(--color-bg-card)' : 'none',
             }}
           />
         ))}
@@ -284,32 +319,49 @@ function DespesasPorCategoria({ itens, total, mask }) {
         />
       </div>
 
-      {/* Quadro da categoria escolhida */}
+      {/* Quadro da categoria escolhida: acompanha o dedo e desliza pra dentro ao trocar */}
       <button
-        onClick={() => setSelId(itens[(selIdx + 1) % itens.length].categoria.id)}
-        className="w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left"
+        onClick={() => ir(1)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') ir(1)
+          if (e.key === 'ArrowLeft') ir(-1)
+        }}
+        aria-label={`${sel.categoria.nome}. Deslize ou toque para ver outra categoria`}
+        className="w-full rounded-xl px-3.5 py-3 text-left overflow-hidden"
         style={{
-          background: `color-mix(in srgb, ${sel.categoria.cor} 10%, var(--color-bg-raised))`,
-          boxShadow: `inset 0 0 0 1.5px ${sel.categoria.cor}`,
+          background: 'var(--color-bg-raised)',
+          boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${sel.categoria.cor} 55%, transparent)`,
         }}
       >
-        <span className="flex items-center gap-2.5 min-w-0">
-          <i className={`ti ${sel.categoria.icone}`} style={{ fontSize: 22, color: sel.categoria.cor }} />
-          <span className="min-w-0">
-            <span className="block font-cond font-bold uppercase tracking-[0.08em] text-[16px] truncate">{sel.categoria.nome}</span>
-            <span className="block text-[12px] text-text-muted">
-              {Math.round((sel.valor / (total || soma)) * 100)}% das saídas · {selIdx + 1}/{itens.length}
+        <span
+          key={sel.categoria.id}
+          className="flex items-center justify-between gap-3"
+          style={{
+            transform: `translateX(${arrasto * 0.6}px)`,
+            opacity: 1 - Math.min(Math.abs(arrasto) / 220, 0.6),
+            transition: arrasto ? 'none' : 'transform 0.2s ease, opacity 0.2s ease',
+            animation: entrada ? `${entrada === 'direita' ? 'entra-da-direita' : 'entra-da-esquerda'} 0.22s ease-out` : 'none',
+          }}
+        >
+          <span className="flex items-center gap-2.5 min-w-0">
+            <i className={`ti ${sel.categoria.icone}`} style={{ fontSize: 22, color: sel.categoria.cor }} />
+            <span className="min-w-0">
+              <span className="block font-cond font-bold uppercase tracking-[0.08em] text-[16px] truncate">{sel.categoria.nome}</span>
+              <span className="block text-[12px] text-text-muted">
+                {Math.round((sel.valor / (total || soma)) * 100)}% das saídas · {selIdx + 1}/{itens.length}
+              </span>
             </span>
           </span>
+          <span className="hud-num text-[24px] flex-shrink-0">{mask(formatBRL(sel.valor))}</span>
         </span>
-        <span className="hud-num text-[24px] flex-shrink-0">{mask(formatBRL(sel.valor))}</span>
       </button>
+      <p className="text-[11.5px] text-text-muted text-center mt-2">Deslize para o lado para ver as outras categorias</p>
     </div>
   )
 }
 
-// Quanto já foi usado do limite mensal de cada categoria, como barra de
-// vida do HUD. Laranja a partir de 80%, vermelho quando passa do limite.
+// Quanto já foi usado do limite mensal de cada categoria. Pêssego a partir
+// de 80%, coral quando passa do limite.
 function LimitesDoMes({ limites, mask }) {
   if (limites.length === 0) {
     return (
@@ -330,7 +382,7 @@ function LimitesDoMes({ limites, mask }) {
       </div>
       <div className="flex flex-col gap-4">
         {limites.map(({ categoria, gasto, limite, pct }) => {
-          const cor = pct >= 1 ? 'var(--color-hud-red)' : pct >= 0.8 ? 'var(--color-hud-orange)' : categoria.cor
+          const cor = pct >= 1 ? 'var(--color-hud-red)' : pct >= 0.8 ? 'var(--color-hud-peach)' : categoria.cor
           const restante = limite - gasto
           return (
             <div key={categoria.id}>
@@ -343,19 +395,13 @@ function LimitesDoMes({ limites, mask }) {
                   {mask(formatBRL(gasto))} <span className="text-text-muted">/ {mask(formatBRL(limite))}</span>
                 </span>
               </div>
-              {/* Barra segmentada com contorno, como a barra de vida */}
-              <div
-                className="h-2.5 rounded-[3px] overflow-hidden"
-                style={{ background: 'var(--color-bg-raised)', boxShadow: '0 0 0 1.5px #07050c' }}
+                            <div
+                className="h-1.5 rounded-full overflow-hidden"
+                style={{ background: 'var(--color-bg-raised)' }}
               >
                 <div
-                  className="h-full"
-                  style={{
-                    width: `${Math.min(pct, 1) * 100}%`,
-                    background: cor,
-                    maskImage: 'repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 16px)',
-                    WebkitMaskImage: 'repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 16px)',
-                  }}
+                  className="h-full rounded-full"
+                  style={{ width: `${Math.min(pct, 1) * 100}%`, background: cor }}
                 />
               </div>
               <p className="text-[11.5px] mt-1.5" style={{ color: pct >= 1 ? 'var(--color-hud-red)' : 'var(--color-text-muted)' }}>

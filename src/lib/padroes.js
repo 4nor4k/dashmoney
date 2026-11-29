@@ -15,16 +15,16 @@ export const CONTA_PADRAO = {
 export const NOME_OUTROS = 'Outros'
 
 export const CATEGORIAS_PADRAO = [
-  { nome: 'Alimentação', tipo: 'despesa', icone: 'ti-pizza', cor: '#d9b56a' },
-  { nome: 'Mercado', tipo: 'despesa', icone: 'ti-shopping-cart', cor: '#e0a458' },
-  { nome: 'Moradia', tipo: 'despesa', icone: 'ti-home', cor: '#ff8a3d' },
-  { nome: 'Transporte', tipo: 'despesa', icone: 'ti-car', cor: '#6ab8d9' },
-  { nome: 'Saúde', tipo: 'despesa', icone: 'ti-medical-cross', cor: '#e2716f' },
-  { nome: 'Lazer', tipo: 'despesa', icone: 'ti-movie', cor: '#c084e0' },
-  { nome: 'Assinaturas', tipo: 'despesa', icone: 'ti-device-laptop', cor: '#8f9be0' },
+  { nome: 'Alimentação', tipo: 'despesa', icone: 'ti-pizza', cor: '#eed58f' },
+  { nome: 'Mercado', tipo: 'despesa', icone: 'ti-shopping-cart', cor: '#f2b08a' },
+  { nome: 'Moradia', tipo: 'despesa', icone: 'ti-home', cor: '#ec8cb8' },
+  { nome: 'Transporte', tipo: 'despesa', icone: 'ti-car', cor: '#8b9cf2' },
+  { nome: 'Saúde', tipo: 'despesa', icone: 'ti-medical-cross', cor: '#ef7a86' },
+  { nome: 'Lazer', tipo: 'despesa', icone: 'ti-movie', cor: '#a99cf0' },
+  { nome: 'Assinaturas', tipo: 'despesa', icone: 'ti-device-laptop', cor: '#86c5d8' },
   { nome: NOME_OUTROS, tipo: 'despesa', icone: 'ti-dots', cor: '#8a8a87' },
-  { nome: 'Salário', tipo: 'receita', icone: 'ti-cash', cor: '#4fce7a' },
-  { nome: 'Renda extra', tipo: 'receita', icone: 'ti-briefcase', cor: '#7fd88f' },
+  { nome: 'Salário', tipo: 'receita', icone: 'ti-cash', cor: '#7dd9a7' },
+  { nome: 'Renda extra', tipo: 'receita', icone: 'ti-briefcase', cor: '#a8e6c4' },
   { nome: NOME_OUTROS, tipo: 'receita', icone: 'ti-dots', cor: '#8a8a87' },
 ]
 

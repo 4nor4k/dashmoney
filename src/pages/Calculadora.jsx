@@ -50,7 +50,7 @@ export default function Calculadora() {
         <p className="num text-lg text-text-secondary text-right mb-2 break-all">
           {expr ? expr.replace(/\*/g, ' X ').replace(/\//g, ' ÷ ') : '0'}
         </p>
-        <p className="hud-num text-hud-green glow-green text-[52px] text-right break-all">{result}</p>
+        <p className="hud-num text-text-primary text-[52px] text-right break-all">{result}</p>
       </div>
 
       <div className="grid grid-cols-4 gap-2.5">
@@ -64,7 +64,7 @@ export default function Calculadora() {
               className="aspect-square rounded-2xl text-[26px] font-cond font-semibold flex items-center justify-center active:scale-95 transition-transform"
               style={
                 isEquals
-                  ? { background: 'var(--sunset)', color: '#fff', boxShadow: '0 0 0 2px #07050c, 0 4px 0 2px rgba(0,0,0,0.55)' }
+                  ? { background: 'var(--accent-color)', color: 'var(--on-accent)' }
                   : isOp || k === 'back'
                   ? { background: 'var(--color-bg-card)', color: k === 'back' ? 'var(--color-text-secondary)' : 'var(--accent-color)', boxShadow: 'inset 0 0 0 1px var(--color-line)' }
                   : { background: 'var(--color-bg-raised)', color: 'var(--color-text-primary)' }

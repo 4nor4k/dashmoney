@@ -140,7 +140,7 @@ export default function Transacoes() {
       t.status === 'pago' || t.status === 'recebido'
         ? { bg: 'var(--color-hud-green-dim)', text: 'var(--color-hud-green)' }
         : vencido
-        ? { bg: 'var(--color-hud-orange-dim)', text: 'var(--color-hud-orange)' }
+        ? { bg: 'var(--color-hud-peach-dim)', text: 'var(--color-hud-peach)' }
         : { bg: 'var(--bg-hi)', text: 'var(--color-text-secondary)' }
     return { t, cat, conta, vencido, statusLabel, statusColor }
   })
@@ -189,7 +189,7 @@ export default function Transacoes() {
         <div className="hidden lg:flex lg:flex-col lg:gap-4 hud-card rounded-2xl p-4">
           <div className="flex items-center justify-between bg-bg-raised rounded-lg px-2 py-2">
             <button onClick={() => mudarMes(-1)} className="text-text-secondary p-1"><IconChevronLeft size={15} /></button>
-            <span className="hud-num text-hud-cyan text-[19px] uppercase">{nomeMes} {ano}</span>
+            <span className="hud-num text-hud-lilac text-[19px] uppercase">{nomeMes} {ano}</span>
             <button onClick={() => mudarMes(1)} className="text-text-secondary p-1"><IconChevronRight size={15} /></button>
           </div>
 
@@ -241,7 +241,7 @@ export default function Transacoes() {
                       ? opt.value === 'pago'
                         ? { background: 'var(--color-hud-green-dim)', color: 'var(--color-hud-green)', fontWeight: 700 }
                         : opt.value === 'vencido'
-                        ? { background: 'var(--color-hud-orange-dim)', color: 'var(--color-hud-orange)', fontWeight: 700 }
+                        ? { background: 'var(--color-hud-peach-dim)', color: 'var(--color-hud-peach)', fontWeight: 700 }
                         : opt.value === 'pendente'
                         ? { background: 'var(--bg-hi)', color: 'var(--color-text-primary)', fontWeight: 700 }
                         : { background: 'var(--seg-active)', color: 'var(--color-text-primary)', fontWeight: 700, boxShadow: 'inset 0 0 0 1px var(--color-line)' }
@@ -280,7 +280,7 @@ export default function Transacoes() {
             </div>
             <div className="bg-bg-raised rounded-lg px-3 py-3 flex items-center justify-between">
               <span className="text-[13px] text-text-secondary">Pendente</span>
-              <span className="hud-num text-[17px]" style={{ color: 'var(--color-hud-orange)' }}>{formatBRL(totalPendente)}</span>
+              <span className="hud-num text-[17px]" style={{ color: 'var(--color-hud-peach)' }}>{formatBRL(totalPendente)}</span>
             </div>
             <div className="bg-bg-raised rounded-lg px-3 py-3 flex items-center justify-between">
               <span className="text-[13px] text-text-secondary">Saldo do mês</span>
@@ -306,7 +306,7 @@ export default function Transacoes() {
         <div>
           <div className="lg:hidden flex items-center justify-between hud-card rounded-xl px-3.5 py-3 mb-3">
             <button onClick={() => mudarMes(-1)} className="text-text-secondary"><IconChevronLeft size={22} stroke={2.5} /></button>
-            <span className="hud-num glow-cyan text-hud-cyan text-[24px] uppercase">{nomeMes} {ano}</span>
+            <span className="hud-num text-hud-lilac text-[24px] uppercase">{nomeMes} {ano}</span>
             <button onClick={() => mudarMes(1)} className="text-text-secondary"><IconChevronRight size={22} stroke={2.5} /></button>
           </div>
 
@@ -333,7 +333,7 @@ export default function Transacoes() {
             </div>
             <div className="hud-card rounded-xl p-3 min-w-0">
               <p className="hud-label text-[10.5px] tracking-[0.08em] mb-1.5">Pendente</p>
-              <p className="hud-num text-[18px] truncate" style={{ color: 'var(--color-hud-orange)' }}>{formatBRL(totalPendente)}</p>
+              <p className="hud-num text-[18px] truncate" style={{ color: 'var(--color-hud-peach)' }}>{formatBRL(totalPendente)}</p>
             </div>
           </div>
 
@@ -380,14 +380,12 @@ export default function Transacoes() {
                         className="flex-1 rounded-full"
                         style={{
                           background: t.tipo === 'despesa' ? 'var(--color-hud-pink)' : 'var(--color-hud-green)',
-                          boxShadow: `0 0 8px 1px ${t.tipo === 'despesa' ? 'color-mix(in srgb, var(--color-hud-pink) 65%, transparent)' : 'color-mix(in srgb, var(--color-hud-green) 65%, transparent)'}`,
                         }}
                       />
                       <span
                         className="flex-1 rounded-full"
                         style={{
                           background: cat?.cor || 'var(--color-text-muted)',
-                          boxShadow: `0 0 8px 1px ${cat?.cor ? `${cat.cor}a6` : 'transparent'}`,
                         }}
                       />
                     </div>
@@ -579,7 +577,7 @@ export default function Transacoes() {
                     ? opt.value === 'pago'
                       ? { background: 'var(--color-hud-green-dim)', color: 'var(--color-hud-green)', fontWeight: 700 }
                       : opt.value === 'vencido'
-                      ? { background: 'var(--color-hud-orange-dim)', color: 'var(--color-hud-orange)', fontWeight: 700 }
+                      ? { background: 'var(--color-hud-peach-dim)', color: 'var(--color-hud-peach)', fontWeight: 700 }
                       : opt.value === 'pendente'
                       ? { background: 'var(--bg-hi)', color: 'var(--color-text-primary)', fontWeight: 700 }
                       : { background: 'var(--seg-active)', color: 'var(--color-text-primary)', fontWeight: 700, boxShadow: 'inset 0 0 0 1px var(--color-line)' }

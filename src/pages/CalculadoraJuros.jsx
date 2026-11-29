@@ -42,7 +42,7 @@ export default function CalculadoraJuros() {
 
       <div className="hud-card rounded-2xl p-5 mb-4 text-center">
         <p className="hud-label mb-2.5">Valor final estimado</p>
-        <p className="hud-num text-hud-green glow-green text-[clamp(38px,11vw,52px)]">{formatBRL(resultado.montante)}</p>
+        <p className="hud-num text-hud-green text-[clamp(38px,11vw,52px)]">{formatBRL(resultado.montante)}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 mb-6">
@@ -56,12 +56,12 @@ export default function CalculadoraJuros() {
         </div>
       </div>
 
-      <div className="h-3 bg-bg-card rounded-[3px] overflow-hidden flex mb-2" style={{ boxShadow: '0 0 0 1.5px #07050c' }}>
-        <div className="h-full" style={{ width: `${100 - pctJuros}%`, background: 'var(--color-hud-cyan)' }} />
+      <div className="h-3 bg-bg-card rounded-[3px] overflow-hidden flex mb-2">
+        <div className="h-full" style={{ width: `${100 - pctJuros}%`, background: 'var(--color-hud-lilac)' }} />
         <div className="h-full" style={{ width: `${pctJuros}%`, background: 'var(--color-hud-green)' }} />
       </div>
       <div className="flex items-center justify-between mb-6">
-        <span className="text-[12px] font-cond uppercase tracking-wider text-hud-cyan">Investido</span>
+        <span className="text-[12px] font-cond uppercase tracking-wider text-hud-lilac">Investido</span>
         <span className="text-[12px] font-cond uppercase tracking-wider text-hud-green">Juros ({pctJuros}%)</span>
       </div>
 

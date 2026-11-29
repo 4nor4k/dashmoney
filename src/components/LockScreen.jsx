@@ -21,8 +21,8 @@ export default function LockScreen({ onUnlock }) {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 max-w-sm mx-auto text-center">
-      <div className="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style={{ background: '#ffd447', boxShadow: '0 0 0 3px #fff, 0 0 0 5px #07050c, 3px 5px 0 4px rgba(0,0,0,0.45)' }}>
-        <IconLock size={38} stroke={2.25} style={{ color: '#ff4fa3', filter: 'drop-shadow(1.5px 2px 0 #07050c)' }} />
+      <div className="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style={{ background: 'var(--sunset)' }}>
+        <IconLock size={36} stroke={2} style={{ color: '#1a1020' }} />
       </div>
       <p className="hud-title text-[32px] mb-2">Dashmoney bloqueado</p>
       <p className="text-sm text-text-secondary mb-10">Use a biometria do aparelho pra continuar</p>

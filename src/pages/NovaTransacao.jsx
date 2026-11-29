@@ -181,7 +181,7 @@ export default function NovaTransacao() {
           placeholder="0,00"
           inputMode="numeric"
           autoFocus={!transacaoEditando}
-          className={`hud-num bg-transparent text-center text-[56px] w-full outline-none placeholder:text-text-muted ${tipo === 'receita' ? 'text-hud-green glow-green' : 'text-hud-pink glow-pink'}`}
+          className={`hud-num bg-transparent text-center text-[56px] w-full outline-none placeholder:text-text-muted ${tipo === 'receita' ? 'text-hud-green' : 'text-hud-pink'}`}
         />
       </div>
 

@@ -5,7 +5,7 @@ export default function Overlay({ children, onClose }) {
     <div className="fixed inset-0 bg-black/70 backdrop-blur-[2px] flex items-end justify-center z-50" onClick={onClose}>
       <div
         className="w-full max-w-md bg-bg-card rounded-t-3xl p-5 pb-8 max-h-[92vh] overflow-y-auto"
-        style={{ borderTop: '2px solid var(--accent-color)', boxShadow: '0 -10px 40px -10px rgba(255,79,163,0.35)' }}
+        style={{ borderTop: '1px solid var(--color-line)' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-end mb-1">

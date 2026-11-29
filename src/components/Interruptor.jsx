@@ -17,7 +17,7 @@ export default function Interruptor({ icon: Icon, label, descricao, ativo, onCli
       <div className="w-10 h-[22px] rounded-full relative flex-shrink-0" style={{ background: ativo ? 'var(--accent-bg)' : 'var(--color-bg-raised)', boxShadow: ativo ? 'inset 0 0 0 1px var(--accent-color)' : 'inset 0 0 0 1px var(--color-line)' }}>
         <div
           className="w-4 h-4 rounded-full absolute top-[3px] transition-all"
-          style={{ background: ativo ? 'var(--accent-color)' : 'var(--color-text-muted)', left: ativo ? 21 : 3, boxShadow: ativo ? '0 0 8px var(--accent-color)' : 'none' }}
+          style={{ background: ativo ? 'var(--accent-color)' : 'var(--color-text-muted)', left: ativo ? 21 : 3 }}
         />
       </div>
     </button>

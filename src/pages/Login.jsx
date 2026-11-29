@@ -47,9 +47,9 @@ export default function Login() {
       <div className="min-h-screen flex flex-col justify-center items-center px-6 max-w-sm mx-auto text-center">
         <div
           className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5"
-          style={{ background: '#ffd447', boxShadow: '0 0 0 3px #fff, 0 0 0 5px #07050c' }}
+          style={{ background: 'var(--sunset)' }}
         >
-          <IconMailCheck size={30} stroke={2.25} style={{ color: '#ff4fa3' }} />
+          <IconMailCheck size={30} stroke={2} style={{ color: '#1a1020' }} />
         </div>
         <h1 className="hud-title text-[30px] mb-3">
           {emailEnviado === 'cadastro' ? 'Confirme seu email' : 'Verifique seu email'}
@@ -78,7 +78,7 @@ export default function Login() {
   return (
     <div className="noise-bg min-h-screen flex flex-col justify-center px-6 max-w-sm mx-auto">
       <div className="flex flex-col items-center mb-8">
-        <img src={logo} alt="Dashmoney" className="w-16 h-16 mb-4" style={{ filter: 'drop-shadow(0 0 22px rgba(76,240,143,0.3))' }} />
+        <img src={logo} alt="Dashmoney" className="w-16 h-16 mb-4" />
         <h1 className="hud-title text-[44px]">Dashmoney</h1>
         <p className="text-[15px] text-text-secondary mt-2">Seu controle financeiro do dia a dia</p>
       </div>
@@ -150,7 +150,7 @@ export default function Login() {
 
       <button
         onClick={enterDemo}
-        className="hud-card rounded-xl py-3.5 text-[15px] text-hud-cyan font-cond font-semibold uppercase tracking-wider"
+        className="hud-card rounded-xl py-3.5 text-[15px] text-text-primary font-cond font-semibold uppercase tracking-wider"
       >
         Visualizar modo demo
       </button>

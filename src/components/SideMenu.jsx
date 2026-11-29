@@ -51,8 +51,8 @@ export default function SideMenu({ onClose }) {
     <div className="fixed inset-0 z-50 bg-bg-base flex flex-col px-4 pt-5 pb-6 overflow-y-auto">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2.5">
-          <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: '#ffd447', boxShadow: '0 0 0 2px #fff, 0 0 0 4px #07050c' }}>
-            <IconUser size={22} stroke={2.25} style={{ color: '#ff4fa3' }} />
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: 'var(--sunset)' }}>
+            <IconUser size={22} stroke={2} style={{ color: '#1a1020' }} />
           </div>
           <p className="hud-title text-[22px] ml-1">{isDemo ? 'Modo demo' : user?.email?.split('@')[0]}</p>
         </div>
@@ -69,8 +69,8 @@ export default function SideMenu({ onClose }) {
             onClick={() => irPara(item.path)}
             className="flex items-center gap-3.5 px-2.5 py-3 rounded-xl hover:bg-bg-card active:bg-bg-card text-left"
           >
-            <item.icon size={24} className="text-hud-pink flex-shrink-0" />
-            <span className="font-cond font-semibold uppercase tracking-[0.06em] text-[20px] flex-1">{item.label}</span>
+            <item.icon size={22} className="text-text-secondary flex-shrink-0" />
+            <span className="font-cond font-semibold uppercase tracking-[0.06em] text-[18px] flex-1">{item.label}</span>
           </button>
         ))}
       </div>

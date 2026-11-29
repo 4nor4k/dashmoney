@@ -26,8 +26,8 @@ export default function NovaSenha() {
   return (
     <div className="noise-bg min-h-screen flex flex-col justify-center px-6 max-w-sm mx-auto">
       <div className="flex flex-col items-center mb-8 text-center">
-        <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5" style={{ background: '#ffd447', boxShadow: '0 0 0 3px #fff, 0 0 0 5px #07050c' }}>
-          <IconLock size={30} stroke={2.25} style={{ color: '#ff4fa3' }} />
+        <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5" style={{ background: 'var(--sunset)' }}>
+          <IconLock size={30} stroke={2} style={{ color: '#1a1020' }} />
         </div>
         <h1 className="hud-title text-[30px]">Crie uma nova senha</h1>
         <p className="text-[13px] text-text-secondary mt-1">Depois disso você já entra no app.</p>
