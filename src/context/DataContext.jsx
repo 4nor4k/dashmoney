@@ -313,6 +313,7 @@ export function DataProvider({ children }) {
     perfil,
     contas: contasOrdenadas,
     categorias,
+    recorrencias,
     transacoes,
     ...acoes,
   }

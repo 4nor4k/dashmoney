@@ -25,6 +25,7 @@ export default function Transacoes() {
     transacoes,
     categorias,
     contas,
+    recorrencias,
     consolidarTransacao,
     desfazerConsolidacao,
     garantirRecorrenciasFixasAte,
@@ -142,7 +143,10 @@ export default function Transacoes() {
         : vencido
         ? { bg: 'var(--color-hud-peach-dim)', text: 'var(--color-hud-peach)' }
         : { bg: 'var(--bg-hi)', text: 'var(--color-text-secondary)' }
-    return { t, cat, conta, vencido, statusLabel, statusColor }
+    // " · 4/10" nas compras parceladas; o total fica na recorrência.
+    const total = recorrencias.find((r) => r.id === t.recorrencia_id)?.numero_parcelas
+    const parcela = t.parcela_atual ? ` · ${t.parcela_atual}${total ? `/${total}` : ''}` : ''
+    return { t, cat, conta, vencido, statusLabel, statusColor, parcela }
   })
 
   // Ordenação da tabela desktop -- independente do "ordenar por" da barra lateral,
@@ -361,7 +365,7 @@ export default function Transacoes() {
             {linhas.length === 0 && (
               <p className="text-sm text-text-muted text-center py-6">Nenhuma transação nesse mês.</p>
             )}
-            {linhas.map(({ t, cat, conta, statusLabel, statusColor }) => {
+            {linhas.map(({ t, cat, conta, statusLabel, statusColor, parcela }) => {
               const acoes = [
                 { icon: IconEdit, bg: 'var(--bg-hi)', color: 'var(--color-text-secondary)', onClick: () => navigate('/transacoes/nova', { state: { editId: t.id } }) },
                 { icon: IconTrash, bg: 'var(--color-hud-red-dim)', color: 'var(--color-hud-red)', onClick: () => handleExcluir(t) },
@@ -392,7 +396,7 @@ export default function Transacoes() {
                     <div>
                       <p className="text-[15px] font-medium">
                         {t.anotacao || cat?.nome || 'Sem categoria'}
-                        {t.parcela_atual ? ` · parcela ${t.parcela_atual}` : ''}
+                        {parcela}
                       </p>
                       <p className="text-[12.5px] text-text-secondary mt-0.5">
                         {t.anotacao && cat?.nome ? `${cat.nome} · ` : ''}{conta?.nome} · {t.data.slice(8, 10)}/{t.data.slice(5, 7)}
@@ -427,7 +431,7 @@ export default function Transacoes() {
             {linhas.length === 0 && (
               <p className="text-sm text-text-muted text-center py-8">Nenhuma transação nesse mês.</p>
             )}
-            {linhasOrdenadas.map(({ t, cat, conta, statusLabel, statusColor }) => (
+            {linhasOrdenadas.map(({ t, cat, conta, statusLabel, statusColor, parcela }) => (
               <div
                 key={t.id}
                 className="group relative grid grid-cols-[20px_1.6fr_1fr_1fr_84px_88px_100px] gap-2.5 items-center px-4 py-3 border-b border-line last:border-b-0 hover:bg-bg-raised"
@@ -435,7 +439,7 @@ export default function Transacoes() {
                 <span className="w-2 h-2 rounded-full" style={{ background: t.tipo === 'despesa' ? 'var(--color-hud-pink)' : 'var(--color-hud-green)' }} />
                 <span className="text-sm truncate">
                   {t.anotacao || cat?.nome || 'Sem categoria'}
-                  {t.parcela_atual ? ` · parcela ${t.parcela_atual}` : ''}
+                  {parcela}
                 </span>
                 <span className="text-[13px] text-text-secondary truncate flex items-center gap-1.5">
                   <span
